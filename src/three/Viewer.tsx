@@ -55,7 +55,7 @@ export default function Viewer({ pose, y = 0.34, dist = 5, shift = 0, parallax =
   );
 }
 
-/** Hair on its own over a photo. Position, size and angle come from sliders, so nothing is guessed. */
+/** Hair on its own over a photo. The point between the eyes of the scan sits at the origin, so a fit made from eye and chin markers lands exactly. */
 export function Overlay({ fit, canvasRef, ...bust }: Omit<BustProps, "onReady"> & { fit: { x: number; y: number; size: number; turn: number; tilt: number; nod: number }; canvasRef: RefObject<HTMLCanvasElement | null>; onReady?: () => void }) {
   return (
     <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} camera={{ fov: 18, near: 0.1, far: 60, position: [0, 0, 10] }} onCreated={({ gl }) => { canvasRef.current = gl.domElement; }} style={{ pointerEvents: "none" }}>
@@ -66,5 +66,5 @@ export function Overlay({ fit, canvasRef, ...bust }: Omit<BustProps, "onReady"> 
 function Placed({ fit, children }: { fit: { x: number; y: number; size: number; turn: number; tilt: number; nod: number }; children: React.ReactNode }) {
   const { viewport } = useThree(), r = Math.PI / 180;
   const rot = useMemo(() => new THREE.Euler(fit.nod * r, fit.turn * r, -fit.tilt * r, "ZXY"), [fit.nod, fit.turn, fit.tilt, r]);
-  return <group position={[fit.x * viewport.width, -fit.y * viewport.height, 0]} rotation={rot} scale={(fit.size * viewport.height) / 2}><group position={[0, -0.2, 0]}>{children}</group></group>;
+  return <group position={[fit.x * viewport.width, -fit.y * viewport.height, 0]} rotation={rot} scale={(fit.size * viewport.height) / 2}><group position={[0, -0.164, -0.823]}>{children}</group></group>;
 }

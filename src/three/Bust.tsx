@@ -3,6 +3,7 @@ import { useGLTF, useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { modelById } from "@/data/models";
 import { BEARDS, COLOURS, STYLES, type BeardId } from "@/data/styles";
 import { capeOf } from "./cape";
 import { beardMask, buildSkull, growBeard, growHair, hairDepthMaterial, hairMaterial, lengthAt, onFace, scalpMask, scatter, strandGeometry, strandTexture, type Cut, type Roots, type Skull } from "./hair";
@@ -20,6 +21,9 @@ export type BustProps = {
   quality?: "high" | "low";
   onReady?: () => void;
   shadows?: boolean;
+  model?: string;
+  /** Draws hair and beard only. The head still hides what is behind it, so hair sits on a photo. */
+  hairOnly?: boolean;
 };
 
 type Prepared = { geo: THREE.BufferGeometry; cape: THREE.BufferGeometry; skull: Skull; roots: Roots; beardRoots: Roots };
@@ -100,7 +104,7 @@ function shade(pre: Prepared, attr: "shadeA" | "shadeB", cut: Cut) {
   a.needsUpdate = true;
 }
 
-export function Bust({ slug, beard = "stubble", colour = "espresso", length = 1, light = 38, quality = "high", onReady, shadows = true }: BustProps) {
+export function Bust({ slug, beard = "stubble", colour = "espresso", length = 1, light = 38, quality = "high", onReady, shadows = true, model, hairOnly = false }: BustProps) {
   const { nodes } = useGLTF(HEAD) as unknown as { nodes: Record<string, THREE.Mesh> };
   const [map, normal, spec] = useTexture(MAPS);
   const gl = useThree((s) => s.gl);
@@ -133,6 +137,9 @@ export function Bust({ slug, beard = "stubble", colour = "espresso", length = 1,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, normal, spec, gl]);
 
+  const look = modelById(model);
+  const tone = useMemo(() => new THREE.Color(...look.tone), [look]);
+  const mask = useMemo(() => new THREE.MeshBasicMaterial({ colorWrite: false }), []);
   const hairUniform = useRef({ value: new THREE.Color() });
   const hair = useMemo(() => hairMaterial(), []);
   const beardMat = useMemo(() => hairMaterial(), []);
@@ -174,6 +181,8 @@ export function Bust({ slug, beard = "stubble", colour = "espresso", length = 1,
   }, [hair, beardMat, target]);
 
   const group = useRef<THREE.Group>(null);
+  const shapeV = useMemo(() => new THREE.Vector3(1, 1, 1), []);
+  useEffect(() => () => { geo.dispose(); beardGeo.dispose(); hair.dispose(); beardMat.dispose(); depth.dispose(); skin.dispose(); cape.dispose(); }, [geo, beardGeo, hair, beardMat, depth, skin, cape]);
   const key = useRef<THREE.DirectionalLight>(null);
   const angle = useRef(light);
   useFrame((state, dt) => {
@@ -187,6 +196,8 @@ export function Bust({ slug, beard = "stubble", colour = "espresso", length = 1,
     const k = 1 - Math.exp(-step * 5);
     for (const m of [hair, beardMat]) { m.uniforms.uColor.value.lerp(target.root, k); m.uniforms.uTip.value.lerp(target.tip, k); }
     hairUniform.current.value.copy(hair.uniforms.uColor.value);
+    skin.color.lerp(tone, k);
+    group.current?.scale.lerp(shapeV.set(...look.shape), k);
     angle.current += (light - angle.current) * k;
     const a = (angle.current * Math.PI) / 180;
     const cam = state.camera as THREE.PerspectiveCamera;
@@ -200,15 +211,15 @@ export function Bust({ slug, beard = "stubble", colour = "espresso", length = 1,
   });
 
   return (
-    <group ref={group}>
+    <group>
       <directionalLight ref={key} intensity={3.1} color="#ffe9cf" castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} shadow-normalBias={0.02} shadow-radius={5}
         shadow-camera-left={-2.2} shadow-camera-right={2.2} shadow-camera-top={2.2} shadow-camera-bottom={-2.2} shadow-camera-near={1} shadow-camera-far={12} />
-      <group scale={0.42} position={[0.03, -0.55, 0]}>
-        <mesh geometry={pre.geo} material={skin} receiveShadow castShadow />
-        <mesh geometry={pre.cape} material={cape} receiveShadow castShadow />
+      <group ref={group}><group scale={0.42} position={[0.03, -0.55, 0]}>
+        <mesh geometry={pre.geo} material={hairOnly ? mask : skin} receiveShadow castShadow renderOrder={-1} />
+        {!hairOnly && <mesh geometry={pre.cape} material={cape} receiveShadow castShadow />}
         <mesh geometry={geo} material={hair} frustumCulled={false} castShadow={shadows} customDepthMaterial={depth} />
         <mesh geometry={beardGeo} material={beardMat} frustumCulled={false} />
-      </group>
+      </group></group>
     </group>
   );
 }

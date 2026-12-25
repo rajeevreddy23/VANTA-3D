@@ -63,12 +63,14 @@ function polyline(points: [number, number][], x: number) {
   }
   return points[points.length - 1][1];
 }
+/** The eyelids share texture space with the scalp, so texture position alone is not enough. */
+export const onFace = (y: number, z: number) => z > 0.75 && y < 2.75;
 export function scalpMask(u: number, v: number) {
   const x = Math.abs(u * 1024 - 512);
   const y = v * 1024;
   // Lower boundary of hair by distance from the middle of the face.
   const line = polyline([[0, 118], [70, 122], [110, 138], [140, 172], [160, 215], [172, 262], [180, 330], [186, 385], [215, 385], [222, 300], [250, 262], [290, 262], [325, 300], [345, 400], [360, 520], [420, 600], [512, 640]], x);
-  const soft = x < 180 ? 9 : 22;
+  const soft = x < 180 ? 15 : 24;
   const ear = Math.hypot((x - 262) / 66, (y - 372) / 104);
   if (ear < 1) return 0;
   return smooth(-soft, soft, line - y);
@@ -149,7 +151,7 @@ export function buildSkull(geo: THREE.BufferGeometry): Skull {
 }
 
 /** Scatter roots evenly by area where the mask allows. */
-export function scatter(geo: THREE.BufferGeometry, count: number, mask: (u: number, v: number) => number, seed: number, guides: number): Roots {
+export function scatter(geo: THREE.BufferGeometry, count: number, mask: (u: number, v: number) => number, seed: number, guides: number, reject?: (y: number, z: number) => boolean): Roots {
   const rand = rng(seed);
   const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv, idx = geo.index!;
   const tris: number[] = [], cum: number[] = [];
@@ -158,7 +160,7 @@ export function scatter(geo: THREE.BufferGeometry, count: number, mask: (u: numb
   for (let i = 0; i < idx.count; i += 3) {
     const [i0, i1, i2] = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
     const m = Math.max(mask(uv.getX(i0), uv.getY(i0)), mask(uv.getX(i1), uv.getY(i1)), mask(uv.getX(i2), uv.getY(i2)));
-    if (m <= 0) continue;
+    if (m <= 0 || reject?.(p.getY(i0), p.getZ(i0))) continue;
     A.fromBufferAttribute(p, i0); B.fromBufferAttribute(p, i1); C.fromBufferAttribute(p, i2);
     total += B.sub(A).cross(C.sub(A)).length() / 2;
     tris.push(i0, i1, i2); cum.push(total);
@@ -243,7 +245,7 @@ export function growHair(roots: Roots, skull: Skull, cut: Cut, lengthScale = 1):
     const L = lengthAt(cut, p.x, p.y, p.z);
     const { top, back } = L;
     const layer = cut.layers ? 1 - cut.layers * r3 : 1;
-    let len = L.len * (0.84 + 0.24 * r0) * layer;
+    let len = L.len * (0.8 + 0.28 * r0) * layer;
     // Only hair long enough to be scissor-cut reacts to the length control.
     len *= mix(1, lengthScale, smooth(0.08, 0.3, L.len));
     let lift = lerpZone("lift", 0.3, top, back);
@@ -456,7 +458,7 @@ export function hairMaterial() {
         vec3 V = normalize(cameraPosition - vP); vec3 T = normalize(vT);
         vec3 base = mix(uColor, uTip, vS*0.75 + (vH-0.5)*0.35);
         base *= 0.78 + vH*0.5;
-        float occ = mix(0.28, 1., smoothstep(0., 0.6, vS));
+        float occ = mix(0.42, 1., smoothstep(0., 0.5, vS));
         float body = 1. - 0.35*abs(vAcross);
         vec3 K = normalize(uKey), R = normalize(uRim);
         float wrapK = smoothstep(-0.35, 0.9, dot(vN,K)), wrapR = smoothstep(-0.2, 0.9, dot(vN,R));
@@ -465,7 +467,7 @@ export function hairMaterial() {
         vec3 col = base * (0.2 + 0.1*vN.y);
         col += base * uKeyColor * dK * wrapK * 1.9;
         col += base * uRimColor * dR * wrapR * 1.5;
-        col += uKeyColor * wrapK * (spec(T,V,K,-0.12+j,140.)*0.16 + spec(T,V,K,0.16+j,26.)*0.55*(base*2.2+0.012));
+        col += uKeyColor * wrapK * (spec(T,V,K,-0.12+j,140.)*0.16 + spec(T,V,K,0.16+j,26.)*0.42*(base*2.2+0.012));
         col += uRimColor * wrapR * (spec(T,V,R,-0.08+j,70.)*0.24 + spec(T,V,R,0.14+j,18.)*0.6*(base*2.+0.015));
         gl_FragColor = vec4(col * occ * body, 1.);
         #include <tonemapping_fragment>

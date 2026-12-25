@@ -1,7 +1,8 @@
 import "server-only";
-import { createHash, randomBytes, scrypt as _scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { checkPassword, hashPassword, scrypt } from "./auth-hash";
 import { q } from "./db";
 
 const COOKIE = "vanta_session";
@@ -9,17 +10,6 @@ const DAYS = 30;
 export type Role = "customer" | "barber" | "admin";
 export type User = { id: string; email: string; name: string; phone: string; role: Role; points: number; favourite_barber: string | null };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
-const scrypt = (p: string, salt: string) => new Promise<Buffer>((ok, no) => _scrypt(p, salt, 64, (e, k) => (e ? no(e) : ok(k))));
-
-export async function hashPassword(p: string) {
-  const salt = randomBytes(16).toString("hex");
-  return `${salt}:${(await scrypt(p, salt)).toString("hex")}`;
-}
-async function checkPassword(p: string, stored: string) {
-  const [salt, hash] = stored.split(":");
-  const a = await scrypt(p, salt), b = Buffer.from(hash, "hex");
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 /** Supabase Auth keeps the passwords when it is configured; otherwise they are hashed in our own table. */
 const supa = () => (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY ? { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY } : null);

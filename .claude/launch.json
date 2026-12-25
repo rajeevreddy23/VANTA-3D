@@ -1,0 +1,4 @@
+{ "version": "0.0.1", "configurations": [
+  { "name": "vanta", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+  { "name": "vanta-prod", "runtimeExecutable": "npm", "runtimeArgs": ["run", "start", "--", "-p", "3100"], "port": 3100 }
+] }

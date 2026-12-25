@@ -4,7 +4,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { BEARDS, COLOURS, STYLES, type BeardId } from "@/data/styles";
-import { beardMask, buildSkull, growBeard, growHair, hairDepthMaterial, hairMaterial, lengthAt, scalpMask, scatter, strandGeometry, strandTexture, type Cut, type Roots, type Skull } from "./hair";
+import { capeOf } from "./cape";
+import { beardMask, buildSkull, growBeard, growHair, hairDepthMaterial, hairMaterial, lengthAt, onFace, scalpMask, scatter, strandGeometry, strandTexture, type Cut, type Roots, type Skull } from "./hair";
 
 const HEAD = "/models/head/LeePerrySmith.glb";
 const MAPS = ["/models/head/Map-COL.jpg", "/models/head/Infinite-Level_02_Tangent_SmoothUV.jpg", "/models/head/Map-SPEC.jpg"];
@@ -25,28 +26,6 @@ type Prepared = { geo: THREE.BufferGeometry; cape: THREE.BufferGeometry; skull: 
 const prepared = new Map<string, Prepared>();
 const grown = new Map<string, THREE.DataTexture>();
 
-function capeOf(src: THREE.BufferGeometry) {
-  // Barber's cape: the shoulders of the scan, lifted off the skin.
-  const g = src.clone();
-  const p = g.attributes.position, n = g.attributes.normal, idx = src.index!;
-  const keep: number[] = [];
-  const edge = (i: number) => -1.02 - Math.max(0, -(p.getZ(i) + 0.4)) * -0.28;
-  for (let i = 0; i < idx.count; i += 3) {
-    const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
-    if (t.every((v) => p.getY(v) < edge(v) + 0.12)) keep.push(...t);
-  }
-  const q = p.clone() as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i);
-    const off = 0.07 + Math.min(0.16, Math.max(0, -1.2 - y) * 0.1);
-    q.setXYZ(i, p.getX(i) + n.getX(i) * off, y + n.getY(i) * off, p.getZ(i) + n.getZ(i) * off);
-  }
-  g.setAttribute("position", q);
-  g.setIndex(keep);
-  g.computeVertexNormals();
-  return g;
-}
-
 function prepare(source: THREE.BufferGeometry, quality: "high" | "low"): Prepared {
   const hit = prepared.get(quality);
   if (hit) return hit;
@@ -57,7 +36,7 @@ function prepare(source: THREE.BufferGeometry, quality: "high" | "low"): Prepare
   const high = quality === "high";
   const out = {
     geo, skull, cape: capeOf(source),
-    roots: scatter(geo, high ? 30000 : 11000, (u, v) => scalpMask(u, 1 - v), 7, 900),
+    roots: scatter(geo, high ? 30000 : 11000, (u, v) => scalpMask(u, 1 - v), 7, 900, onFace),
     beardRoots: scatter(geo, high ? 9000 : 4000, (u, v) => beardMask(u, 1 - v, "full"), 21, 260),
   };
   prepared.set(quality, out);
@@ -109,7 +88,7 @@ function beardFor(pre: Prepared, id: BeardId, quality: string) {
 function shade(pre: Prepared, attr: "shadeA" | "shadeB", cut: Cut) {
   const p = pre.geo.attributes.position, uv = pre.geo.attributes.uv, a = pre.geo.attributes[attr] as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
-    const m = scalpMask(uv.getX(i), 1 - uv.getY(i));
+    const m = onFace(p.getY(i), p.getZ(i)) ? 0 : scalpMask(uv.getX(i), 1 - uv.getY(i));
     let v = 0;
     if (m > 0 && cut !== BALD) {
       const { len } = lengthAt(cut, p.getX(i), p.getY(i), p.getZ(i));

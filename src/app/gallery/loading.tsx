@@ -1,0 +1,1 @@
+export default function Loading() { return <div role="status" aria-label="Loading" className="wrap pb-24 pt-32"><div className="pulse h-16 w-2/3 max-w-xl rounded-[4px] bg-coal" /><div className="mt-10 grid gap-4 md:grid-cols-3">{[1, 2, 3].map((n) => <div key={n} className="pulse h-56 rounded-[4px] bg-coal" />)}</div></div>; }

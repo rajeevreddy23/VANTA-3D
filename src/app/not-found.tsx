@@ -1,0 +1,2 @@
+import { ButtonLink } from "@/components/ui";
+export default function NotFound() { return <div className="wrap flex min-h-[80svh] flex-col justify-center pt-24"><h1 className="display display-xl">Cut too short.</h1><p className="mt-6 max-w-md text-lg text-silver">There is no page at this address.</p><div className="mt-9 flex flex-wrap gap-3"><ButtonLink href="/" main>Back to the start</ButtonLink><ButtonLink href="/hairstyles">Browse the cuts</ButtonLink></div></div>; }

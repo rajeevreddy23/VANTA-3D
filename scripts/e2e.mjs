@@ -31,6 +31,14 @@ async function login(p, email, password) { await p.goto(`${BASE}/login`); await 
 async function signup(p, name, email) { await p.goto(`${BASE}/login?new=1`); await p.getByLabel("Name").fill(name); await p.locator("main").getByLabel("Email").fill(email); await p.getByLabel("Password", { exact: true }).fill("Long-enough-1"); await p.locator("form").getByRole("button", { name: "Create account" }).click(); await p.waitForURL(/account/); }
 
 const flows = {
+  async guards() {
+    const p = await open(); for (const u of ["/admin", "/admin?tab=customers", "/account"]) { const raw = await (await p.request.get(BASE + u)).text(); must(!/Studio admin|@example/.test(raw.replaceAll("you@example.com", "")), `signed out, ${u} sends no private data`); await p.goto(BASE + u); await p.waitForURL(/\/login/); must(!(await p.getByText("Studio admin").count()), `signed out, ${u} asks for a login`); }
+    await p.goto(`${BASE}/login?next=//example.com`); must(!(await p.content()).includes('"//example.com"'), "a login link cannot send people to another site");
+    for (const [u, name] of [["/api/admin", "admin"], ["/api/saved", "saved items"]]) must((await p.request.post(BASE + u, { headers: { origin: BASE }, data: { op: "gallery-delete", id: crypto.randomUUID(), kind: "style", on: true } })).status() === 401, `signed out, the ${name} API refuses`);
+    for (const u of ["/barbers/nobody", "/shop/nothing", "/hairstyles/nothing", "/lab"]) must((await p.request.get(BASE + u)).status() === 404, `${u} is a 404`);
+    for (const u of ["/order/VNT-NOPE", "/booking/VNT-NOPE"]) must(/We cannot/.test(await (await p.request.get(BASE + u)).text()), `${u} says it cannot be found`);
+    await signup(p, "Guard Test", `guard-${tag}-${run}@example.com`); await p.goto(`${BASE}/admin?tab=customers`); await p.waitForURL(/\/account/); must(true, "customers are sent away from admin"); return p;
+  },
   async intro() {
     // A plain mouse click: software 3D is too slow for Playwright to see the button as "stable" within five seconds.
     const p = await open({ intro: true }); await p.goto(BASE); await btn(p, "Skip intro").waitFor(); const at = await btn(p, "Skip intro").boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;

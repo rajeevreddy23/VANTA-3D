@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { money, productImage } from "@/data/studio";
+import { STUDIO, money, productImage } from "@/data/studio";
 import { send } from "@/lib/api";
 import { useAccount, useBag } from "@/lib/store";
 import { Qty, type Item } from "./ShopBits";
 import { Button, Field, Lines, Notice } from "./ui";
-const FREE = 7500, SHIP = 600;
+const FREE = STUDIO.freeShippingFrom, SHIP = STUDIO.shipping;
 export function BagView({ items, payable }: { items: Item[]; payable: boolean }) {
   const { lines, setQty } = useBag(), user = useAccount((s) => s.user), back = useSearchParams().get("cancelled"), [ready, setReady] = useState(false);
   const [f, setF] = useState({ name: "", email: "", street: "", city: "", state: "", zip: "" }), [errors, setErrors] = useState<Record<string, string>>({}), [bad, setBad] = useState(""), [busy, setBusy] = useState(false);

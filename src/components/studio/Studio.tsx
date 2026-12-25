@@ -82,7 +82,7 @@ export function Studio() {
         <h1 className="display display-lg">Try a look</h1>
         <div className="flex gap-2" role="group" aria-label="Who wears it"><button type="button" className="chip" aria-pressed={mode === "model"} onClick={() => swap("model")}>Sample model</button><button type="button" className="chip" aria-pressed={mode === "photo"} onClick={() => swap("photo")}>My photo</button></div>
       </div>
-      <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" className="sr-only" tabIndex={-1} aria-label="Choose a photo" onChange={choose} />
+      <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" className="sr-only" tabIndex={-1} aria-hidden onChange={choose} />
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="z-20 max-lg:sticky max-lg:top-[4.5rem] max-lg:-mx-5 max-lg:bg-ink lg:col-span-7">
           <div className="lg:sticky lg:top-24">

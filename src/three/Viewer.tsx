@@ -66,5 +66,5 @@ export function Overlay({ fit, canvasRef, ...bust }: Omit<BustProps, "onReady"> 
 function Placed({ fit, children }: { fit: { x: number; y: number; size: number; turn: number; tilt: number; nod: number }; children: React.ReactNode }) {
   const { viewport } = useThree(), r = Math.PI / 180;
   const rot = useMemo(() => new THREE.Euler(fit.nod * r, fit.turn * r, -fit.tilt * r, "ZXY"), [fit.nod, fit.turn, fit.tilt, r]);
-  return <group position={[fit.x * viewport.width, -fit.y * viewport.height, 0]} rotation={rot} scale={(fit.size * viewport.height) / 2}><group position={[0, -0.164, -0.823]}>{children}</group></group>;
+  return <group position={[fit.x * viewport.width, -fit.y * viewport.height, 0]} rotation={rot} scale={(fit.size * viewport.height) / 2}><group position={[0.016, -0.163, -0.82]}>{children}</group></group>;
 }

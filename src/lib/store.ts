@@ -15,6 +15,8 @@ export const useAccount = create<Account>((set, get) => ({
     try { const r = await fetch("/api/me"); set({ ...(r.ok ? await r.json() : { user: null }), ready: true }); } catch { set({ ready: true }); }
   },
   toggle: async (kind, id) => {
+    // Someone can tap before we know who they are.
+    if (!get().ready) await get().load();
     const s = get();
     if (!s.user) return "login";
     const on = kind === "barber" ? s.user.favourite !== id : !(kind === "style" ? s.saved : s.wishlist).includes(id);

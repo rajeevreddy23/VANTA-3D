@@ -4,8 +4,8 @@ import { Newsletter } from "./Newsletter";
 export function Footer() {
   return (
     <footer id="visit" className="relative scroll-mt-20 overflow-clip border-t border-iron bg-coal">
-      <div className="wrap grid grid-cols-1 gap-14 py-16 md:grid-cols-12 md:py-24">
-        <div className="flex gap-7 md:col-span-5">
+      <div className="wrap grid grid-cols-1 gap-14 py-16 md:grid-cols-2 lg:grid-cols-12 lg:py-24">
+        <div className="flex gap-7 lg:col-span-5">
           <div aria-hidden className="flex flex-col items-center"><span className="metal h-3 w-9 rounded-t-full" /><span className="pole h-56 w-6 rounded-[2px]" /><span className="metal h-3 w-9 rounded-b-full" /></div>
           <div>
             <h2 className="display display-md">Come and sit down.</h2>
@@ -13,12 +13,12 @@ export function Footer() {
             <Link href="/book" className="btn metal btn-main mt-5">Book a chair</Link>
           </div>
         </div>
-        <div className="md:col-span-3">
+        <div className="lg:col-span-3">
           <h2 className="font-semibold">Hours</h2>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-silver">{STUDIO.hours.map((h) => <div key={h.days} className="contents"><dt>{h.days}</dt><dd>{h.time}</dd></div>)}</dl>
           <ul className="mt-7 flex flex-wrap gap-x-6">{STUDIO.social.map((s) => <li key={s.name}><a href={s.href} rel="noreferrer" target="_blank" className="link-quiet inline-flex min-h-11 items-center">{s.name}</a></li>)}</ul>
         </div>
-        <div className="md:col-span-4"><Newsletter /><MapLink /></div>
+        <div className="lg:col-span-4"><Newsletter /><MapLink /></div>
       </div>
       <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-iron py-6 text-[0.95rem] text-ash">
         <span className="flex items-center gap-4"><svg viewBox="0 0 64 64" className="size-9 text-silver" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden><g className="snip-a"><path d="M32 30V5M32 30l-9 19" /><circle cx="20" cy="54" r="5.6" /></g><g className="snip-b"><path d="M32 30V5M32 30l9 19" /><circle cx="44" cy="54" r="5.6" /></g></svg>{STUDIO.name}</span>

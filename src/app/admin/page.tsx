@@ -1,3 +1,4 @@
+import { TabRail } from "@/components/admin/TabRail";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -22,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   return (
     <div className="wrap pb-24 pt-28">
       <h1 className="display display-md">{admin ? "Studio admin" : "Your diary"}</h1>
-      <nav aria-label="Admin" className="rail mt-6 gap-2 lg:flex-wrap">{tabs.map(([t, name]) => <Link key={t} href={`/admin?tab=${t}`} aria-current={t === tab ? "page" : undefined} className={`chip inline-flex shrink-0 items-center ${t === tab ? "!border-paper !bg-paper !text-ink" : ""}`}>{name}</Link>)}</nav>
+      <TabRail key={tab}>{tabs.map(([t, name]) => <Link key={t} href={`/admin?tab=${t}`} aria-current={t === tab ? "page" : undefined} className={`chip inline-flex shrink-0 items-center ${t === tab ? "!border-paper !bg-paper !text-ink" : ""}`}>{name}</Link>)}</TabRail>
       <div className="mt-10">{!admin && !me ? <Notice>Your login is not linked to a barber yet. Ask the owner to add your email on the Barbers tab.</Notice> : await panel(tab, me?.id ?? null, p.from)}</div>
     </div>
   );

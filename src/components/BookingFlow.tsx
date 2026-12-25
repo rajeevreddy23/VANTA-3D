@@ -47,7 +47,7 @@ export function BookingFlow({ services, barbers }: { services: S[]; barbers: B[]
     <div className="wrap pb-24 pt-28">
       <Lines as="h1" lines={["Book a chair"]} className="display display-lg" />
       <ol className="rail mt-8 gap-2" aria-label="Steps">{STEPS.map((t, i) => <li key={t} className="shrink-0"><button type="button" className="chip" aria-current={i === step ? "step" : undefined} aria-pressed={i === step} disabled={!reach(i)} style={{ opacity: reach(i) ? 1 : 0.45 }} onClick={() => go(i)}>{t}</button></li>)}</ol>
-      <div className="mt-10 grid gap-12 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <section className="lg:col-span-8">
           <h2 ref={head} tabIndex={-1} className="display display-md mb-6 outline-none">{["What are you in for?", "Who should cut it?", "When suits you?", "How do we reach you?", "All correct?"][step]}</h2>
           {bad && <div className="mb-6"><Notice bad>{bad}</Notice></div>}

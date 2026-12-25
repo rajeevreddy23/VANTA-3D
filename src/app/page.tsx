@@ -41,7 +41,7 @@ export default async function Home() {
       </section>
       <section className="border-t border-iron bg-coal">
         <div className="wrap section">
-          <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12">
             <Lines lines={["The people", "with the scissors"]} className="display display-lg lg:col-span-8" />
             <p className="self-end text-silver lg:col-span-4">Choose the barber as carefully as the cut. Everyone here has one thing they are known for.</p>
           </div>

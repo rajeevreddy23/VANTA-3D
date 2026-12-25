@@ -4,7 +4,7 @@ import { Newsletter } from "./Newsletter";
 export function Footer() {
   return (
     <footer id="visit" className="relative scroll-mt-20 overflow-clip border-t border-iron bg-coal">
-      <div className="wrap grid gap-14 py-16 md:grid-cols-12 md:py-24">
+      <div className="wrap grid grid-cols-1 gap-14 py-16 md:grid-cols-12 md:py-24">
         <div className="flex gap-7 md:col-span-5">
           <div aria-hidden className="flex flex-col items-center"><span className="metal h-3 w-9 rounded-t-full" /><span className="pole h-56 w-6 rounded-[2px]" /><span className="metal h-3 w-9 rounded-b-full" /></div>
           <div>

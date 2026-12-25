@@ -14,7 +14,7 @@ function build() {
   const g = new THREE.Group();
   const put = (o: THREE.Object3D, at: [number, number, number], rot: [number, number, number] = [0, 0, 0], s = 1) => { o.position.set(...at); o.rotation.set(...rot); o.scale.setScalar(s); g.add(o); return o; };
   const box = (w: number, h: number, d: number, m: THREE.Material, at: [number, number, number]) => { const x = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); x.castShadow = x.receiveShadow = true; return put(x, at); };
-  const wall = tint("#17171a", 0.82, 0), floor = tint("#101012", 0.28, 0.35), stone = tint("#1c1b1c", 0.22, 0.1), oak = tint("#2b1d13", 0.5, 0);
+  const wall = tint("#26252a", 0.82, 0), floor = tint("#101012", 0.28, 0.35), stone = tint("#302e2f", 0.22, 0.1), oak = tint("#4a3220", 0.5, 0);
   box(9, 0.1, 9, floor, [0, -0.05, 0.5]); box(9, 3.6, 0.1, wall, [0, 1.8, -1.95]); box(0.1, 3.6, 9, wall, [-3, 1.8, 0.5]); box(0.1, 3.6, 9, wall, [3.4, 1.8, 0.5]);
   for (let i = 0; i < 17; i++) box(0.05, 3.6, 0.06, oak, [1.75 + i * 0.1, 1.8, -1.88]);
   box(3.2, 0.07, 0.55, stone, [0, 0.86, -1.62]); box(3.1, 0.3, 0.48, oak, [0, 0.66, -1.65]); box(3.1, 0.012, 0.02, finish("gold"), [0, 0.8, -1.405]);
@@ -62,13 +62,14 @@ function Scene({ progress, open, setOpen, light }: { progress: RefObject<number>
           </button>
         </Html>
       ))}
-      <StudioLight intensity={0.42} />
-      <spotLight position={[0.4, 3.1, 1.2]} angle={0.75} penumbra={0.9} intensity={26} color="#ffe6c6" castShadow={!light} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.02} />
-      <pointLight position={[0, 1.9, -1.4]} intensity={2.4} distance={4} color="#ffd9a0" />
-      <pointLight position={[-2.2, 2.1, -0.6]} intensity={2.6} distance={3.5} color="#dfe7f4" />
+      <StudioLight intensity={0.95} />
+      <spotLight position={[0.4, 3.1, 1.2]} angle={0.75} penumbra={0.9} intensity={62} color="#ffe6c6" castShadow={!light} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.02} />
+      <pointLight position={[0, 1.9, -1.4]} intensity={7} distance={5} color="#ffd9a0" />
+      <pointLight position={[1.9, 1.7, 0.4]} intensity={5} distance={4.5} color="#ffd9a0" />
+      <pointLight position={[-2.2, 2.1, -0.6]} intensity={6} distance={4.5}  color="#dfe7f4" />
     </>
   );
 }
 export default function Room({ active, light, ...p }: { active: boolean; light: boolean; progress: RefObject<number>; open: string | null; setOpen: (id: string | null) => void }) {
-  return <Canvas shadows={light ? false : "soft"} dpr={light ? [1, 1.4] : [1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 42, near: 0.05, far: 20, position: [-2.6, 1.75, 3.7] }} style={{ touchAction: "pan-y" }}><color attach="background" args={["#070708"]} /><fog attach="fog" args={["#070708", 4.5, 9]} /><Scene {...p} light={light} /></Canvas>;
+  return <Canvas shadows={light ? false : "percentage"} dpr={light ? [1, 1.4] : [1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 42, near: 0.05, far: 20, position: [-2.6, 1.75, 3.7] }} style={{ touchAction: "pan-y" }}><color attach="background" args={["#070708"]} /><fog attach="fog" args={["#070708", 6, 12]} /><Scene {...p} light={light} /></Canvas>;
 }

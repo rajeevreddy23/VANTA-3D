@@ -24,7 +24,7 @@ function Visit({ b }: { b: Appt }) {
   const { act, busy } = useAct(), [mode, setMode] = useState<"" | "move" | "cancel">(""), [when, setWhen] = useState<When | null>(null), live = b.status === "confirmed";
   return (
     <li className="border-b border-iron py-4">
-      <div className="grid gap-3 md:grid-cols-[7rem_1fr_auto] md:items-start">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[7rem_1fr_auto] md:items-start">
         <p className="text-lg font-semibold">{clock(b.start_min)}</p>
         <div className="min-w-0"><p className="font-semibold">{b.name}, {b.service}{!live && <span className="font-normal text-ash"> ({b.status})</span>}</p><p className="text-silver">{b.barber}, {b.minutes} min, {money(b.price_cents)}. {b.ref}</p><p className="break-words text-silver"><a className="link-quiet" href={`tel:${b.phone}`}>{b.phone}</a>, <a className="link-quiet" href={`mailto:${b.email}`}>{b.email}</a></p>{b.style_slug && styleBySlug(b.style_slug) && <p className="text-silver">Wants the <Link className="link" href={`/hairstyles/${b.style_slug}`}>{styleBySlug(b.style_slug)!.name.toLowerCase()}</Link></p>}{b.notes && <p className="mt-1 border-l border-gold pl-3">{b.notes}</p>}</div>
         {live && <div className="flex flex-wrap gap-2"><Button small busy={busy} onClick={() => act({ op: "booking", id: b.id, to: "completed" }, "Marked as finished. Points are added.")}>Finished</Button><Button small disabled={busy} onClick={() => act({ op: "booking", id: b.id, to: "no-show" }, "Marked as missed.")}>Missed</Button><Button small disabled={busy} onClick={() => setMode(mode === "move" ? "" : "move")}>Move</Button><Button small disabled={busy} onClick={() => setMode("cancel")}>Cancel</Button></div>}
@@ -46,7 +46,7 @@ function Week({ p, today }: { p: Person; today: string }) {
   const [w, setW] = useState(() => DAYS.map((_, i) => { const h = p.hours.find((x) => x.weekday === i); return { on: !!h, start: hhmm(h?.start_min ?? 600), end: hhmm(h?.end_min ?? 1200) }; })), [day, setDay] = useState(""), [reason, setReason] = useState(""), hours = useAct(), off = useAct();
   const edit = (i: number, x: Partial<(typeof w)[number]>) => setW((o) => o.map((d, n) => (n === i ? { ...d, ...x } : d)));
   return (
-    <div className="grid gap-14 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-14 lg:grid-cols-2">
       <form noValidate onSubmit={(e) => { e.preventDefault(); void hours.act({ op: "hours", barber: p.id, week: w.flatMap((d, i) => (d.on ? [{ weekday: i, start: mins(d.start), end: mins(d.end) }] : [])) }, "Hours saved."); }}>
         <h2 className="text-xl font-semibold">Weekly hours</h2><p className="mt-1 text-silver">Appointments already in the diary stay where they are.</p>
         <ul className="mt-4 border-t border-iron">{w.map((d, i) => <li key={DAYS[i]} className="flex min-h-16 flex-wrap items-center gap-3 border-b border-iron py-2"><label className="flex min-h-11 w-32 items-center gap-3"><input type="checkbox" className="size-5 accent-[#d3b27c]" checked={d.on} onChange={(e) => edit(i, { on: e.target.checked })} />{DAYS[i]}</label>{d.on ? <><input type="time" step={900} className="field !w-32" aria-label={`${DAYS[i]} opens`} value={d.start} onChange={(e) => edit(i, { start: e.target.value })} /><input type="time" step={900} className="field !w-32" aria-label={`${DAYS[i]} closes`} value={d.end} onChange={(e) => edit(i, { end: e.target.value })} /></> : <span className="text-ash">Off</span>}</li>)}</ul>
@@ -79,7 +79,7 @@ export function Reviews({ list }: { list: Rev[] }) {
 export function GalleryAdmin({ shots }: { shots: { id: string; title: string; category: string; image: string }[] }) {
   const blank = { title: "", category: "Fades", image: "", before_image: "", tall: true }, [f, setF] = useState(blank), { act, busy, fields, bad } = useAct(), [ask, setAsk] = useState<string | null>(null), pair = f.category === "Before and after";
   return (
-    <div className="grid gap-14 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
       <form noValidate className="space-y-5 lg:col-span-4" onSubmit={async (e) => { e.preventDefault(); if (await act({ op: "gallery-add", ...f, before_image: pair ? f.before_image || null : null }, "Added to the gallery.")) setF(blank); }}>
         <h2 className="text-xl font-semibold">Add a picture</h2><Field label="Title" name="title" value={f.title} error={fields.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         <label className="block"><span className="mb-1.5 block text-[0.95rem] text-silver">Category</span><select className="field" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{["Fades", "Beards", "Classic", "Modern", "Before and after"].map((c) => <option key={c}>{c}</option>)}</select></label>

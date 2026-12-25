@@ -13,7 +13,7 @@ export function LogOut() {
 export function ProfileForm({ barbers, email, ...start }: { name: string; phone: string; email: string; favourite: string | null; barbers: { id: string; name: string }[] }) {
   const [f, setF] = useState(start), [errors, setErrors] = useState<Record<string, string>>({}), [busy, setBusy] = useState(false), say = useToast((s) => s.say), load = useAccount((s) => s.load), router = useRouter();
   return (
-    <form noValidate className="grid gap-5 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErrors({}); const r = await send("/api/me", f); setBusy(false); if (r.ok) { say({ text: "Your details are saved." }); void load(); router.refresh(); } else { setErrors(r.fields); if (!Object.keys(r.fields).length) say({ text: r.error }); } }}>
+    <form noValidate className="grid grid-cols-1 gap-5 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErrors({}); const r = await send("/api/me", f); setBusy(false); if (r.ok) { say({ text: "Your details are saved." }); void load(); router.refresh(); } else { setErrors(r.fields); if (!Object.keys(r.fields).length) say({ text: r.error }); } }}>
       <Field label="Name" name="name" autoComplete="name" value={f.name} error={errors.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <Field label="Phone" name="phone" type="tel" autoComplete="tel" value={f.phone} error={errors.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
       <Field label="Email" name="email" value={email} readOnly hint="Call the studio to change your email." />

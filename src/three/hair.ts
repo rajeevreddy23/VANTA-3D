@@ -35,6 +35,10 @@ export type Cut = {
   split?: boolean;
   bun?: boolean;
   layers?: number;
+  /** 1 is straight and shiny; curls scatter light, so they sit near 0.3. */
+  gloss?: number;
+  /** How strongly combed hair turns down once it passes the side or back of the head. */
+  fall?: number;
 };
 export type BeardCut = { len: number; region: "full" | "goatee" | "moustache"; curl?: number; chin?: number; min?: number };
 
@@ -69,7 +73,7 @@ export function scalpMask(u: number, v: number) {
   const x = Math.abs(u * 1024 - 512);
   const y = v * 1024;
   // Lower boundary of hair by distance from the middle of the face.
-  const line = polyline([[0, 118], [70, 122], [110, 138], [140, 172], [160, 215], [172, 262], [180, 330], [186, 385], [215, 385], [222, 300], [250, 262], [290, 262], [325, 300], [345, 400], [360, 520], [420, 600], [512, 640]], x);
+  const line = polyline([[0, 118], [70, 122], [110, 138], [140, 172], [160, 215], [172, 262], [180, 330], [186, 385], [215, 385], [222, 300], [250, 262], [290, 262], [325, 300], [345, 400], [360, 520], [420, 580], [512, 596]], x);
   const soft = x < 180 ? 15 : 24;
   const ear = Math.hypot((x - 262) / 66, (y - 372) / 104);
   if (ear < 1) return 0;
@@ -96,6 +100,8 @@ export type Roots = {
   pos: Float32Array;
   nor: Float32Array;
   rnd: Float32Array;
+  /** 0 at the very edge of the growing area, 1 well inside it. Edge hairs are finer and shorter. */
+  edge: Float32Array;
   guide: Uint16Array;
   guides: number;
 };
@@ -165,7 +171,7 @@ export function scatter(geo: THREE.BufferGeometry, count: number, mask: (u: numb
     total += B.sub(A).cross(C.sub(A)).length() / 2;
     tris.push(i0, i1, i2); cum.push(total);
   }
-  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), rnd = new Float32Array(count * 4);
+  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), rnd = new Float32Array(count * 4), edge = new Float32Array(count);
   let k = 0;
   for (let guard = 0; k < count && guard < count * 12; guard++) {
     const r = rand() * total;
@@ -177,7 +183,9 @@ export function scatter(geo: THREE.BufferGeometry, count: number, mask: (u: numb
     const [i0, i1, i2] = [tris[lo * 3], tris[lo * 3 + 1], tris[lo * 3 + 2]];
     const u = uv.getX(i0) * w + uv.getX(i1) * s + uv.getX(i2) * t;
     const v = uv.getY(i0) * w + uv.getY(i1) * s + uv.getY(i2) * t;
-    if (rand() > mask(u, v)) continue;
+    const grows = mask(u, v);
+    if (rand() > grows) continue;
+    edge[k] = grows;
     let nl = 0;
     const nn = [0, 0, 0];
     for (let c = 0; c < 3; c++) {
@@ -201,7 +209,7 @@ export function scatter(geo: THREE.BufferGeometry, count: number, mask: (u: numb
     }
     guide[i] = bi;
   }
-  return { count: k, pos, nor, rnd, guide, guides: g };
+  return { count: k, pos, nor, rnd, edge, guide, guides: g };
 }
 
 /** How long the hair is at a point of the scalp, and how much it belongs to the top. */
@@ -212,7 +220,7 @@ export function lengthAt(cut: Cut, x: number, y: number, z: number) {
   const soft = cut.topSoft ?? 0.3;
   const top = smooth(line - soft, line + soft, y);
   const backLen = cut.back?.len ?? cut.side.len;
-  let len = mix(mix(cut.side.len, backLen, back), cut.top.len, top);
+  let len = mix(mix(cut.side.len, backLen, back), cut.top.len, Math.pow(top, 1.35)), blend = 1;
   if (cut.front) len = mix(len, cut.front.len, smooth(0.5, 1.7, z) * top);
   if (cut.fade) {
     const f = cut.fade;
@@ -220,11 +228,18 @@ export function lengthAt(cut: Cut, x: number, y: number, z: number) {
     if (f.burst) {
       const d = Math.hypot(y - 1.2, z + 0.15);
       t = Math.max(smooth(0.85, 1.75, d) * smooth(-1.9, -0.9, -Math.abs(px) * 0.9), smooth(2.2, 2.8, y));
-      if (z < -0.9) t = Math.max(t, smooth(-0.9, -1.5, z));
+      if (z < -0.9) t = Math.max(t, smooth(-0.9, -1.5, z) * smooth(-0.1, 1.1, y));
     } else t = smooth(f.lo, f.hi, y + (f.drop ?? 0) * smooth(0.3, -1.5, z));
     len = mix(f.min ?? 0.012, len, t * t);
+    blend = t;
   }
-  return { len, top, back };
+  return { len, top, back, blend };
+}
+/** How dark the scalp looks under the hair, so a fade runs out as stubble and then skin with no edge. */
+export function scalpShade(cut: Cut, x: number, y: number, z: number) {
+  const { len, blend } = lengthAt(cut, x, y, z);
+  const cover = Math.min(1, Math.sqrt(Math.max(0, len) / 0.1));
+  return (0.1 + 0.85 * cover) * mix(cut.fade?.min === 0 ? 0 : cut.fade ? 0.12 + (cut.fade.min ?? 0) * 12 : 1, 1, smooth(0, 0.72, blend));
 }
 
 export function growHair(roots: Roots, skull: Skull, cut: Cut, lengthScale = 1): Float32Array {
@@ -245,14 +260,16 @@ export function growHair(roots: Roots, skull: Skull, cut: Cut, lengthScale = 1):
     const L = lengthAt(cut, p.x, p.y, p.z);
     const { top, back } = L;
     const layer = cut.layers ? 1 - cut.layers * r3 : 1;
-    let len = L.len * (0.8 + 0.28 * r0) * layer;
+    let len = L.len * (0.8 + 0.28 * r0) * layer * mix(0.45, 1, smooth(0, 0.8, roots.edge[i]));
+    // Combed across from a part: hair on the far side starts closer to its end.
+    if (cut.part !== undefined && !cut.split && top > 0) len *= mix(1, 0.42, smooth(0.1, 1.25, (p.x - CENTER.x) * Math.sign(p.x < cut.part ? -1 : cut.top.dir[0])) * top);
     // Only hair long enough to be scissor-cut reacts to the length control.
     len *= mix(1, lengthScale, smooth(0.08, 0.3, L.len));
     let lift = lerpZone("lift", 0.3, top, back);
     if (cut.front?.lift !== undefined) lift = mix(lift, cut.front.lift, smooth(0.6, 1.6, p.z) * top);
     const grav = lerpZone("grav", 0.1, top, back);
     const follow = lerpZone("follow", 0.35, top, back);
-    const curl = lerpZone("curl", 0, top, back);
+    const curl = lerpZone("curl", 0, top, back) * Math.min(1, L.len / 0.25);
     const freq = lerpZone("freq", 6, top, back);
     const clump = lerpZone("clump", 0.35, top, back);
     const mess = lerpZone("mess", 0.12, top, back);
@@ -271,6 +288,9 @@ export function growHair(roots: Roots, skull: Skull, cut: Cut, lengthScale = 1):
         const cl = Math.hypot(cx, cz) || 1;
         ax = mix(ax, cx / cl, cut.crownFlow); tz = mix(tz, cz / cl, cut.crownFlow); ty = mix(ty, -0.2, cut.crownFlow);
       }
+      // Hair combed across or back follows the skull round, then hangs. Without this it flies straight off the head.
+      const past = smooth(0.45, 1.35, sx * Math.sign(ax)) * Math.abs(ax) + (tz < 0 ? smooth(0.1, -1.35, at.z) * -tz : 0);
+      ty -= past * (cut.fall ?? 1.3);
       const bd = cut.back?.dir ?? sd;
       target.set(
         mix(mix(sd[0], bd[0], back) * Math.sign(sx || 1), ax, top),
@@ -289,7 +309,8 @@ export function growHair(roots: Roots, skull: Skull, cut: Cut, lengthScale = 1):
     const base = (row * TEX_W + col) * 4;
     const seg = len / (POINTS - 1);
     const depth = 0.015 + r3 * Math.min(0.16, len * 0.13);
-    const hide = len < 0.028 ? 0 : smooth(0.028, 0.07, len);
+    const sparse = L.blend < 1 && r2 > smooth(0, 0.5, L.blend);
+    const hide = len < 0.006 || sparse ? 0 : mix(0.4, 1, smooth(0.02, 0.09, len)) * mix(0.35, 1, smooth(0, 0.75, roots.edge[i]));
     u.set(-d.z, 0.15, d.x).normalize();
     w.copy(d).cross(u).normalize();
     const phase = gr * 6.283 + (r1 - 0.5) * 1.1;
@@ -359,14 +380,14 @@ export function growHair(roots: Roots, skull: Skull, cut: Cut, lengthScale = 1):
 
 export function growBeard(roots: Roots, skull: Skull, uvOf: (i: number) => number, cut: BeardCut | null): Float32Array {
   if (!cut) return growHair(roots, skull, { top: { len: 0, dir: [0, -1, 0], lift: 0 }, side: { len: 0, dir: [0, -1, 0], lift: 0 } });
-  const z: Zone = { len: cut.len, dir: [0.05, -1, 0.35], lift: 0.42, grav: 0.18, follow: 0.4, curl: cut.curl ?? 0.012, freq: 5, clump: 0.4, mess: 0.22 };
+  const z: Zone = { len: cut.len, dir: [0.04, -1, 0.2], lift: 0.24, grav: 0.2, follow: 0.45, curl: cut.curl ?? 0.012, freq: 5, clump: 0.4, mess: 0.22 };
   const out = growHair(roots, skull, { top: z, side: z });
   // Trim by region and grow the chin longer.
   for (let i = 0; i < roots.count; i++) {
     const keep = uvOf(i);
     const base = (Math.floor(i / PER_ROW) * TEX_W + (i % PER_ROW) * POINTS) * 4;
     const y = roots.pos[i * 3 + 1];
-    const grow = 1 + (cut.chin ?? 0) * smooth(-0.1, -0.9, y);
+    const grow = (1 + (cut.chin ?? 0) * smooth(-0.1, -0.9, y)) * mix(0.55, 1, smooth(0.5, -0.2, y));
     for (let k = 0; k < POINTS; k++) {
       const o = base + k * 4;
       for (let c = 0; c < 3; c++) out[o + c] = out[base + c] + (out[o + c] - out[base + c]) * grow * (keep > 0 ? 1 : 0.01);
@@ -421,7 +442,7 @@ export function hairMaterial() {
       uColor: { value: new THREE.Color("#1b120c") }, uTip: { value: new THREE.Color("#3a2618") },
       uKey: { value: new THREE.Vector3(0.6, 0.5, 0.7) }, uKeyColor: { value: new THREE.Color("#ffe9cf") },
       uRim: { value: new THREE.Vector3(-0.7, 0.35, -0.6) }, uRimColor: { value: new THREE.Color("#cfd8e6") },
-      uPixel: { value: 0.001 },
+      uPixel: { value: 0.001 }, uGloss: { value: 1 },
     },
     vertexShader: /* glsl */ `
       ${fetchGLSL}
@@ -447,7 +468,7 @@ export function hairMaterial() {
         gl_Position = projectionMatrix * viewMatrix * vec4(wp,1.);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform vec3 uTip; uniform vec3 uKey; uniform vec3 uKeyColor; uniform vec3 uRim; uniform vec3 uRimColor;
+      uniform vec3 uColor; uniform vec3 uTip; uniform vec3 uKey; uniform vec3 uKeyColor; uniform vec3 uRim; uniform vec3 uRimColor; uniform float uGloss;
       varying vec3 vT; varying vec3 vP; varying float vS; varying float vH; varying float vAcross; varying vec3 vN;
       float spec(vec3 T, vec3 V, vec3 L, float shift, float e){
         vec3 t = normalize(T + vN*shift); vec3 H = normalize(L+V);
@@ -467,8 +488,8 @@ export function hairMaterial() {
         vec3 col = base * (0.2 + 0.1*vN.y);
         col += base * uKeyColor * dK * wrapK * 1.9;
         col += base * uRimColor * dR * wrapR * 1.5;
-        col += uKeyColor * wrapK * (spec(T,V,K,-0.12+j,140.)*0.07 + spec(T,V,K,0.16+j,26.)*0.42*(base*2.2+0.012));
-        col += uRimColor * wrapR * (spec(T,V,R,-0.08+j,70.)*0.1 + spec(T,V,R,0.14+j,18.)*0.6*(base*2.+0.015));
+        col += uGloss * uKeyColor * wrapK * (spec(T,V,K,-0.12+j,140.)*0.07 + spec(T,V,K,0.16+j,26.)*0.42*(base*2.2+0.012));
+        col += uGloss * uRimColor * wrapR * (spec(T,V,R,-0.08+j,70.)*0.1 + spec(T,V,R,0.14+j,18.)*0.6*(base*2.+0.015));
         gl_FragColor = vec4(col * occ * body, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

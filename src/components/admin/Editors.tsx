@@ -30,7 +30,7 @@ function Form({ op, fields, start, fresh, close }: { op: string; fields: F[]; st
   const [v, setV] = useState<Row>(() => Object.fromEntries(fields.map(([k, , t]) => [k, t === "bool" ? (start[k] ?? true) : show(start[k], t)]))), { act, busy, fields: errors, bad } = useAct(), key = fields[0][0];
   const set = (k: string, x: unknown) => setV((o) => ({ ...o, [k]: x, ...(fresh && k === "name" && key === "id" && (!o.id || o.id === slug(String(o.name))) ? { id: slug(String(x)) } : {}) }));
   return (
-    <form noValidate className="grid gap-5 py-6 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const body: Row = { op }; for (const [k, , t] of fields) body[k] = t === "bool" ? v[k] : t === "picture" ? v[k] || null : read(String(v[k]), t); if (await act(body, "Saved.")) close(); }}>
+    <form noValidate className="grid grid-cols-1 gap-5 py-6 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const body: Row = { op }; for (const [k, , t] of fields) body[k] = t === "bool" ? v[k] : t === "picture" ? v[k] || null : read(String(v[k]), t); if (await act(body, "Saved.")) close(); }}>
       {fields.map(([k, label, t, hint]) => {
         const err = errors[k] ?? Object.entries(errors).find(([x]) => x.startsWith(`${k}.`))?.[1];
         if (t === "bool") return <label key={k} className="flex min-h-11 items-center gap-3 sm:col-span-2"><input type="checkbox" className="size-5 accent-[#d3b27c]" checked={!!v[k]} onChange={(e) => set(k, e.target.checked)} />{label}</label>;

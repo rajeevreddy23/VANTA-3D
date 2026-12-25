@@ -22,7 +22,7 @@ export function StyleDetail({ slug }: { slug: string }) {
           </div>
         </div>
       </section>
-      <section className="wrap section grid gap-12 lg:grid-cols-12">
+      <section className="wrap section grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6"><h2 className="display display-md">Is it right for you?</h2><Facts s={s} /></div>
         <div className="lg:col-span-5 lg:col-start-8"><h2 className="display display-md">Tell your barber</h2><p className="mt-6 border-l border-gold pl-6 text-2xl leading-snug">{s.ask}</p><p className="mt-6 text-silver">{BEARDS[beard].name}: {BEARDS[beard].note}</p></div>
       </section>

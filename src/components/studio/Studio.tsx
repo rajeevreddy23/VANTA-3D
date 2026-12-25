@@ -83,7 +83,7 @@ export function Studio() {
         <div className="flex gap-2" role="group" aria-label="Who wears it"><button type="button" className="chip" aria-pressed={mode === "model"} onClick={() => swap("model")}>Sample model</button><button type="button" className="chip" aria-pressed={mode === "photo"} onClick={() => swap("photo")}>My photo</button></div>
       </div>
       <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" className="sr-only" tabIndex={-1} aria-label="Choose a photo" onChange={choose} />
-      <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="z-20 max-lg:sticky max-lg:top-[4.5rem] max-lg:-mx-5 max-lg:bg-ink lg:col-span-7">
           <div className="lg:sticky lg:top-24">
             <div className="plinth relative grid h-[46svh] place-items-center overflow-hidden rounded-[4px] lg:h-[calc(100svh-14rem)] lg:min-h-[26rem]" style={{ containerType: "size" }}>
@@ -113,7 +113,7 @@ export function Studio() {
           {onPhoto && <section className="mb-8 rounded-[4px] bg-coal p-5" aria-label="Fit the hair to your photo">
             <div className="flex items-center justify-between gap-4"><h2 className="text-xl font-semibold">Fit it to your face</h2><button type="button" className="chip" aria-pressed={placing} onClick={() => { setBefore(null); setPlacing(!placing); }}>{placing ? "Hide markers" : "Show markers"}</button></div>
             <p className="mt-2 text-silver">Drag the three markers onto your eyes and chin. Then fine-tune.</p>
-            <div className="mt-3 grid gap-x-6 sm:grid-cols-3">{range("Turn", "turn", -50, 50)}{range("Nod", "nod", -25, 25)}{range("Size", "size", 0.8, 1.25, 0.01)}</div>
+            <div className="mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-3">{range("Turn", "turn", -50, 50)}{range("Nod", "nod", -25, 25)}{range("Size", "size", 0.8, 1.25, 0.01)}</div>
             <div className="mt-3 flex flex-wrap gap-5"><button type="button" className="link min-h-11" onClick={() => file.current?.click()}>Use another photo</button><button type="button" className="link min-h-11" onClick={() => { forget(); say({ text: "Your photo is gone from this page. It was never uploaded by the 3D tool." }); }}>Delete my photo</button></div>
           </section>}
           <div className="flex items-start justify-between gap-3"><div aria-live="polite"><h2 className="display display-md">{s.name}</h2><p className="mt-1 text-silver">{s.line}</p></div><Heart kind="style" id={slug} name={s.name} /></div>
@@ -121,7 +121,7 @@ export function Studio() {
           <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Haircut">{STYLES.filter((x) => x.collection === group).map((x) => <button key={x.slug} type="button" aria-pressed={x.slug === slug} onClick={() => pick(x.slug)} className="text-left"><span className={`plinth relative block aspect-square overflow-hidden rounded-[3px] border ${x.slug === slug ? "border-gold" : "border-transparent hover:border-silver"}`}><Image src={styleImage(x.slug)} alt="" fill sizes="8rem" className="object-contain object-bottom" /></span><span className={`mt-1 block text-[0.95rem] leading-tight ${x.slug === slug ? "text-gold" : "text-silver"}`}>{x.name}</span></button>)}</div>
           {flat ? <div className="mt-6"><Notice>Your browser has 3D turned off, so these are still pictures. Colour, length and beard need 3D.</Notice></div> : <>
             <Swatches value={colour} set={setColour} />
-            <div className="mt-4 grid gap-x-6 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
               <label className="block text-ash">Length: <span className="text-paper">{!s.adjustable ? "fixed for this cut" : drag < 0.95 ? "shorter" : drag > 1.05 ? "longer" : "as designed"}</span><input type="range" min={0.6} max={1.5} step={0.05} disabled={!s.adjustable} value={drag} onChange={(e) => setDrag(+e.target.value)} /></label>
               <label className="block text-ash">Light direction<input type="range" min={-120} max={120} value={light} onChange={(e) => setLight(+e.target.value)} /></label>
             </div>

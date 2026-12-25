@@ -54,7 +54,7 @@ function Header({ path, pause }: { path: string; pause: (on: boolean) => void })
         <div className="flex items-center gap-5 text-[0.98rem]">
           <Link href={account[0]} className="link-quiet hidden lg:inline">{account[1]}</Link>
           {bag}
-          <ButtonLink href="/book" small main className="max-sm:hidden">Book</ButtonLink>
+          <ButtonLink href="/book" small main className="max-[22rem]:hidden">Book</ButtonLink>
           <button type="button" className="grid size-11 place-items-center lg:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><span aria-hidden className="block h-2.5 w-6 border-y-2 border-paper" /></button>
         </div>
       </div>

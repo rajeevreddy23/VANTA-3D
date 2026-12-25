@@ -31,7 +31,7 @@ export function BagView({ items, payable }: { items: Item[]; payable: boolean })
       {back && <div className="mt-6 max-w-2xl"><Notice>You left the payment page, so nothing was charged. Your bag is still here.</Notice></div>}
       {gone.map((g) => <div key={g.id} className="mt-6 max-w-2xl"><Notice bad>{g.name} is no longer sold. <button type="button" className="link" onClick={() => setQty(g.id, 0)}>Remove it</button></Notice></div>)}
       {!rows.length ? <div className="mt-8"><p className="text-lg text-silver">Nothing in it yet.</p><Link href="/shop" className="btn metal btn-main mt-6">Go to the shop</Link></div> : (
-        <div className="mt-10 grid gap-14 lg:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <ul className="border-t border-iron">{rows.map(({ p, qty }) => (
               <li key={p.id} className="flex gap-5 border-b border-iron py-5">

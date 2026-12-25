@@ -36,9 +36,10 @@ export function Lines({ lines, className, as = "h2", start = true }: { lines: st
   return (
     <T className={className} aria-label={lines.join(" ")}>
       {lines.map((l, i) => (
-        <span key={l} aria-hidden className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
-          <motion.span className="block" initial={{ y: "115%" }} {...(as === "h1" ? { animate: start ? { y: 0 } : undefined } : { whileInView: { y: 0 }, viewport: { once: true } })} transition={{ duration: 1.1, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}>{l}</motion.span>
-        </span>
+        // The mask is what is watched: the line inside starts clipped, so it would never count as in view.
+        <motion.span key={l} aria-hidden className="-mb-[0.12em] block overflow-hidden pb-[0.12em]" initial="down" {...(as === "h1" ? { animate: start ? "up" : "down" } : { whileInView: "up", viewport: { once: true } })}>
+          <motion.span className="block" variants={{ down: { y: "115%" }, up: { y: 0 } }} transition={{ duration: 1.1, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}>{l}</motion.span>
+        </motion.span>
       ))}
     </T>
   );

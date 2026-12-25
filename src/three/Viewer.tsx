@@ -45,7 +45,7 @@ function Rig({ pose, y, dist, shift, parallax, wheel, spin }: { pose: RefObject<
 export type ViewerProps = Omit<BustProps, "onReady"> & { pose: RefObject<Pose>; y?: number; dist?: number; shift?: number; parallax?: boolean; wheel?: boolean; spin?: boolean; active?: boolean; onReady?: () => void; canvasRef?: RefObject<HTMLCanvasElement | null> };
 export default function Viewer({ pose, y = 0.34, dist = 5, shift = 0, parallax = false, wheel = false, spin = false, active = true, canvasRef, quality = "high", ...bust }: ViewerProps) {
   return (
-    <Canvas shadows={quality === "high" ? "soft" : false} dpr={quality === "high" ? [1, 1.75] : [1, 1.5]} frameloop={active ? "always" : "never"} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: !!canvasRef, powerPreference: "high-performance" }}
+    <Canvas shadows={quality === "high" ? "percentage" : false} dpr={quality === "high" ? [1, 1.75] : [1, 1.5]} frameloop={active ? "always" : "never"} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: !!canvasRef, powerPreference: "high-performance" }}
       camera={{ fov: 32, near: 0.1, far: 40, position: [0, y, dist] }} onCreated={({ gl }) => { if (canvasRef) canvasRef.current = gl.domElement; gl.domElement.setAttribute("aria-hidden", "true"); }}>
       <Rig {...{ pose, y, dist, shift, parallax, wheel, spin }} />
       <StudioLight intensity={0.5} />

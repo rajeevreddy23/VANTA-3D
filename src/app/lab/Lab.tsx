@@ -20,7 +20,7 @@ export default function Lab() {
   useEffect(() => { (window as unknown as Record<string, unknown>).lab = { set: (p: object) => set((o) => ({ ...o, ...p })), slugs: STYLES.map((x) => x.slug) }; }, []);
   return (
     <div style={{ position: "fixed", inset: 0, background: s.bg }}>
-      <Canvas shadows="soft" dpr={1} gl={{ preserveDrawingBuffer: true, antialias: true }} camera={{ fov: 32, near: 0.1, far: 40 }}>
+      <Canvas shadows="percentage" dpr={1} gl={{ preserveDrawingBuffer: true, antialias: true }} camera={{ fov: 32, near: 0.1, far: 40 }}>
         <color attach="background" args={[s.bg]} />
         <Cam yaw={s.yaw} dist={s.dist} h={s.h} />
         <StudioLight intensity={0.5} />

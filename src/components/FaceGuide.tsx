@@ -34,7 +34,7 @@ export function FaceGuide() {
         ))}
       </div>
       <div className="rail mt-5 gap-2" role="group" aria-label="Hair type">{TEXTURES.map((t) => <button key={t} type="button" className="chip" aria-pressed={t === hair} onClick={() => setHair(t)}>{t}</button>)}</div>
-      <section aria-live="polite" className="mt-16 grid gap-10 lg:grid-cols-12">
+      <section aria-live="polite" className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 className="display display-md">{face} face, {hair.toLowerCase()} hair</h2>
           <p className="mt-4 text-silver">{f.how}</p>

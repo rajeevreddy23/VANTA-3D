@@ -6,7 +6,7 @@ import { Fail } from "./http";
 import { sendMail } from "./mail";
 import { money } from "@/data/studio";
 
-export type Product = { id: string; name: string; category: string; line: string; description: string; how: string; size: string; form: string; tint: string; price_cents: number; stock: number; active: boolean };
+export type Product = { id: string; name: string; category: string; line: string; description: string; how: string; size: string; form: string; tint: string; price_cents: number; stock: number; active: boolean; image: string | null };
 export type Order = { id: string; ref: string; email: string; name: string; address: Record<string, string>; status: string; subtotal_cents: number; shipping_cents: number; total_cents: number; view_token: string; stripe_session: string | null; created_at: string; items: { name: string; qty: number; price_cents: number; product_id: string }[] };
 export const products = () => q<Product>("select * from products where active order by sort,name");
 export const product = async (id: string) => (await q<Product>("select * from products where id=$1 and active", [id]))[0] ?? null;

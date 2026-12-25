@@ -48,6 +48,7 @@ create table if not exists products (
   id text primary key, name text not null, category text not null, line text not null default '', description text not null default '', how text not null default '',
   size text not null default '', form text not null default 'jar', tint text not null default '#1a1a1c', price_cents int not null check (price_cents >= 0),
   stock int not null default 0 check (stock >= 0), active boolean not null default true, sort int not null default 0);
+alter table products add column if not exists image text;
 create table if not exists wishlist (user_id uuid not null references users(id) on delete cascade, product_id text not null references products(id) on delete cascade, primary key (user_id, product_id));
 create table if not exists orders (
   id uuid primary key default gen_random_uuid(), ref text unique not null, user_id uuid references users(id) on delete set null, email text not null, name text not null,

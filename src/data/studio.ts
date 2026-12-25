@@ -25,3 +25,5 @@ export const money = (cents: number) => new Intl.NumberFormat("en-US", { style: 
 export const clock = (min: number) => `${((Math.floor(min / 60) + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${min >= 720 ? "pm" : "am"}`;
 export const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 export const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+/** Uploaded picture when there is one, otherwise the rendered pack shot. */
+export const productImage = (p: { id: string; image?: string | null }) => p.image || `/products/${p.id}.webp`;

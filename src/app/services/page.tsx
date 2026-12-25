@@ -12,7 +12,7 @@ export default async function Page() {
     <div className="wrap pb-24 pt-32">
       <Lines as="h1" lines={["Services", "and prices"]} className="display display-xl" />
       <p className="mt-6 max-w-xl text-lg text-silver">Prices are in US dollars and include a consultation. You pay in the studio, after the cut.</p>
-      <div className="mt-16 grid gap-x-6 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-16 grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
         {list.map((s) => (
           <Reveal key={s.id} className="h-full">
             <article className="group flex h-full flex-col">

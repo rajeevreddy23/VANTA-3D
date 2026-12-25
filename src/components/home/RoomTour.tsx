@@ -26,6 +26,7 @@ export function RoomTour() {
         {flat ? <Image src="/gallery/bench.webp" alt="Clippers, scissors, a razor and a brush on the bench" fill sizes="100vw" className="object-cover opacity-60" />
           : gl && seen && <Room active={visible} light={phone} progress={progress} open={open} setOpen={(id) => (id ? go(id) : setOpen(null))} />}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#070708cc_0%,transparent_28%,transparent_62%,#070708e6_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-ink via-ink/75 to-transparent md:h-[70%] md:w-[55%] md:bg-[radial-gradient(100%_80%_at_0%_10%,#070708e0,transparent)]" />
         <div className="wrap pointer-events-none absolute inset-x-0 top-24">
           <Lines lines={["Walk the room"]} className="display display-lg" />
           <p className="mt-3 max-w-sm text-silver">{flat ? "Choose anything to find out what it does." : "Keep scrolling to move through it. Tap anything with a ring."}</p>

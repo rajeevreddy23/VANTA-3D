@@ -1,3 +1,4 @@
+import { TabRail } from "@/components/admin/TabRail";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,6 +9,7 @@ import { Notice } from "@/components/ui";
 import { currentUser } from "@/server/auth";
 import { addDays, allBookings, studioNow } from "@/server/booking";
 import { barbers, gallery, services, type Offer, type Review } from "@/server/data";
+import { STUDIO } from "@/data/studio";
 import { q } from "@/server/db";
 import { allOrders, type Product } from "@/server/shop";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -22,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   return (
     <div className="wrap pb-24 pt-28">
       <h1 className="display display-md">{admin ? "Studio admin" : "Your diary"}</h1>
-      <nav aria-label="Admin" className="rail mt-6 gap-2 lg:flex-wrap">{tabs.map(([t, name]) => <Link key={t} href={`/admin?tab=${t}`} aria-current={t === tab ? "page" : undefined} className={`chip inline-flex shrink-0 items-center ${t === tab ? "!border-paper !bg-paper !text-ink" : ""}`}>{name}</Link>)}</nav>
+      <TabRail key={tab}>{tabs.map(([t, name]) => <Link key={t} href={`/admin?tab=${t}`} aria-current={t === tab ? "page" : undefined} className={`chip inline-flex shrink-0 items-center ${t === tab ? "!border-paper !bg-paper !text-ink" : ""}`}>{name}</Link>)}</TabRail>
       <div className="mt-10">{!admin && !me ? <Notice>Your login is not linked to a barber yet. Ask the owner to add your email on the Barbers tab.</Notice> : await panel(tab, me?.id ?? null, p.from)}</div>
     </div>
   );
@@ -51,7 +53,7 @@ async function numbers(today: string) {
   const from = addDays(today, -29);
   const [visits, shop, top, [k]] = await Promise.all([
     q<{ day: string; n: number }>("select day, sum(price_cents)::int n from bookings where status='completed' and day between $1 and $2 group by day", [from, today]),
-    q<{ day: string; n: number }>("select (created_at at time zone 'America/New_York')::date as day, sum(total_cents)::int n from orders where status in ('paid','sent') and created_at > now() - interval '31 days' group by 1"),
+    q<{ day: string; n: number }>("select (created_at at time zone $1)::date as day, sum(total_cents)::int n from orders where status in ('paid','sent') and created_at > now() - interval '31 days' group by 1", [STUDIO.timezone]),
     q<{ name: string; n: number; cents: number }>("select s.name, count(*)::int n, sum(b.price_cents)::int cents from bookings b join services s on s.id=b.service_id where b.status='completed' and b.day between $1 and $2 group by s.name order by cents desc limit 6", [from, today]),
     q<{ today: number; ahead: number; ahead_cents: number; clients: number; missed: number; done: number; low: number; waiting: number }>(`select (select count(*)::int from bookings where status='confirmed' and day=$1) today, (select count(*)::int from bookings where status='confirmed' and day>=$1) ahead,
       (select coalesce(sum(price_cents),0)::int from bookings where status='confirmed' and day>=$1) ahead_cents, (select count(*)::int from users where role='customer') clients,

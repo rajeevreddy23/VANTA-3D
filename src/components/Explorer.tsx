@@ -23,7 +23,7 @@ export function Explorer() {
           {[null, ...COLLECTIONS].map((c) => <button key={c ?? "all"} type="button" aria-pressed={c === col} className="chip" onClick={() => { setI(0); router.replace(c ? `${path}?collection=${encodeURIComponent(c)}` : path, { scroll: false }); }}>{c ?? "All"}</button>)}
         </div>
       </div>
-      <section aria-roledescription="carousel" aria-label="Hairstyles" className="wrap mt-10 grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <section aria-roledescription="carousel" aria-label="Hairstyles" className="wrap mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="plinth relative h-[56svh] min-h-[22rem] touch-pan-y overflow-hidden rounded-[4px] lg:col-span-7 lg:h-[72svh]"
           onPointerDown={(e) => { sx.current = e.clientX; }} onPointerUp={(e) => { const d = sx.current === null ? 0 : e.clientX - sx.current; sx.current = null; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1); }}>
           <AnimatePresence initial={false}>

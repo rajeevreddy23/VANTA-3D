@@ -36,7 +36,7 @@ export function TimePicker({ service, barber, value, onPick, refresh = 0 }: { se
   const list = days ? Object.keys(days) : [], months = [...new Set(list.map((d) => parts(d).month))].join(" and ");
   const blocks: [string, number[]][] = times ? ([["Morning", times.filter((t) => t < 720)], ["Afternoon", times.filter((t) => t >= 720 && t < 1020)], ["Evening", times.filter((t) => t >= 1020)]] as [string, number[]][]).filter((b) => b[1].length) : [];
   return (
-    <div className="grid gap-10 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
       <div>
         <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
           <p className="text-lg font-semibold">{months || "Loading days"}</p>

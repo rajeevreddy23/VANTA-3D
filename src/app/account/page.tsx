@@ -26,7 +26,7 @@ export default async function Page() {
   return (
     <div className="wrap pb-24 pt-32">
       <div className="flex flex-wrap items-end justify-between gap-6"><Lines as="h1" lines={[`Hello, ${u.name.split(" ")[0]}`]} className="display display-lg" /><div className="flex gap-3">{u.role !== "customer" && <Link className="btn btn-line btn-sm" href="/admin">Admin</Link>}<LogOut /></div></div>
-      <div className="mt-14 grid gap-14 lg:grid-cols-12">
+      <div className="mt-14 grid grid-cols-1 gap-14 lg:grid-cols-12">
         <section className="lg:col-span-7">
           <h2 className="display display-md">Coming up</h2>
           {next.length ? <ul className="mt-6 space-y-3">{next.map((b) => <li key={b.id} className="flex flex-wrap items-center justify-between gap-4 rounded-[4px] bg-coal p-5"><div><p className="text-xl font-semibold">{longDate(b.day)} at {clock(b.start_min)}</p><p className="text-silver">{b.service} with {b.barber}. {b.ref}</p></div><Link className="btn btn-line btn-sm" href={`/booking/${b.ref}?key=${b.manage_token}`}>View or change</Link></li>)}</ul>

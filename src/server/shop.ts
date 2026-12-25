@@ -4,7 +4,7 @@ import Stripe from "stripe";
 import { db, q } from "./db";
 import { Fail } from "./http";
 import { sendMail } from "./mail";
-import { money } from "@/data/studio";
+import { STUDIO, money } from "@/data/studio";
 
 export type Product = { id: string; name: string; category: string; line: string; description: string; how: string; size: string; form: string; tint: string; price_cents: number; stock: number; active: boolean; image: string | null };
 export type Order = { id: string; ref: string; email: string; name: string; address: Record<string, string>; status: string; subtotal_cents: number; shipping_cents: number; total_cents: number; view_token: string; stripe_session: string | null; created_at: string; items: { name: string; qty: number; price_cents: number; product_id: string }[] };
@@ -16,8 +16,7 @@ export function stripe() {
   const k = process.env.STRIPE_SECRET_KEY;
   return k?.startsWith("sk_test_") ? new Stripe(k) : null;
 }
-const FREE_FROM = 7500, SHIPPING = 600;
-export const shippingFor = (subtotal: number) => (subtotal >= FREE_FROM ? 0 : SHIPPING);
+export const shippingFor = (subtotal: number) => (subtotal >= STUDIO.freeShippingFrom ? 0 : STUDIO.shipping);
 const ORDER = "select o.*, coalesce((select json_agg(json_build_object('name',i.name,'qty',i.qty,'price_cents',i.price_cents,'product_id',i.product_id)) from order_items i where i.order_id=o.id),'[]') items from orders o";
 export const ordersOf = (userId: string) => q<Order>(`${ORDER} where o.user_id=$1 and o.status<>'cancelled' order by o.created_at desc`, [userId]);
 export const allOrders = () => q<Order>(`${ORDER} order by o.created_at desc limit 200`);

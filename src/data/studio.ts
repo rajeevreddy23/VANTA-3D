@@ -20,6 +20,9 @@ export const STUDIO = {
   ],
   cancelHours: 4,
   pointsPerDollar: 1,
+  /** In cents. Orders from freeShippingFrom ship free. */
+  shipping: 600,
+  freeShippingFrom: 7500,
 } as const;
 export const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 export const clock = (min: number) => `${((Math.floor(min / 60) + 11) % 12) + 1}:${String(min % 60).padStart(2, "0")} ${min >= 720 ? "pm" : "am"}`;

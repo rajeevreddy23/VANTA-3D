@@ -1,5 +1,5 @@
 # VANTA build progress
-STATUS: IN PROGRESS
+STATUS: DONE
 Read docs/BRIEF.md first. Update this file after each finished piece, and commit and push to your working branch.
 
 ## Decisions
@@ -22,27 +22,22 @@ Read docs/BRIEF.md first. Update this file after each finished piece, and commit
 - 3D: hair engine, 26 cuts, intro, room tour, viewer, photo overlay. All still images rendered.
 - Pages: home, hairstyles and detail, face guide, services, barbers and detail, book, booking/[ref] (move, cancel), login/signup, account, gallery with fullscreen viewer, shop, product, bag and checkout, order/[ref], studio, admin (11 tabs; barbers only see appointments and availability), privacy, credits, 404, error, loading, sitemap, robots, icon.
 
-## Half-done or unverified
-- NOTHING has been opened in a browser yet. The unattended session could not get approval to start the dev server. Every page needs a look on desktop and mobile, with the console open.
-- `npm run build` has NOT been run since the new pages were added.
-- Admin was written last and is the least checked. The new-product path in /api/admin has no test.
-- Real Stripe, Resend, Supabase, hosted Postgres and AI services have never been tried: no keys here.
+## Verified (25 Dec 2026, headless Chromium with software 3D)
+- Type check, 10 server tests and the production build pass.
+- `npm run e2e` passes at 1440 px and at 375 px: guards, intro and skip, 3D hero, explorer, studio (compare, download, save), photo tool, face guide, booking with move and cancel, account and reviews, shop and bag, gallery, admin as owner and as barber, room tour, menu, reduced motion and no WebGL. No console errors or sideways scrolling.
+- Photo tool: hair lands correctly on a front-facing render of the licensed head once the markers are on the eyes and chin. No real person's photo was used.
+- Contrast, names, headings and keyboard focus checked on 18 public pages at 375 px. Account and admin were not part of that check.
+- Phone loading on a slowed connection and processor, 3D off: main content in 0.8 to 2.0 s, no layout jumps.
 
-## Known risks to check first
-- Photo overlay: marker maths in `src/components/studio/fit.ts` uses distances measured on the scan (eyes 0.567, eye to chin 0.903), and `Placed` in `src/three/Viewer.tsx` puts the eye point at the origin. Confirm that hair lands correctly on a real face photo.
-- Studio compare: the "before" snapshot must line up with the live canvas after the pose is restored. On phones the stage is sticky; check it does not cover the controls.
-- Home and studio each open WebGL canvases; check memory and speed on a phone.
-- Free shipping limit and shipping price are written twice: `src/server/shop.ts` (the real one) and `src/components/BagView.tsx`.
-- `src/data/studio.ts` holds placeholder address, phone, email and social links. The owner must replace them before launch.
+## Not tested
+- Real Stripe, Resend, Supabase, hosted Postgres and AI services: no keys here.
+- 3D frame rate on a real phone, and browsers other than Chromium.
 
-## Next
-1. `npm run build`, fix what it finds.
-2. Browser test, desktop and 375 px: intro and skip, home scroll, explorer, studio (model, photo, compare, download, save), face guide, book, change, cancel, signup, account, review, gallery, shop, bag, admin as owner and as barber, 404. Look for console errors and sideways scrolling.
-3. Check reduced motion and no-WebGL fallbacks, keyboard use, and contrast.
-4. Add tests for creating a product and for the page guards. Then set STATUS: DONE.
+## Left for the owner
+- `src/data/studio.ts` holds placeholder address, phone, email and social links. See README.md.
 
 ## Run and test
-- Node 24, `npm install`, `npm run dev` (port 3000). No services needed: the local database is made in `.data/` and filled on first request.
+- Node 22.18 or newer, `npm install`, `npm run dev` (port 3000). No services needed: the local database is made in `.data/` and filled on first request.
 - Admin login: set ADMIN_EMAIL and ADMIN_PASSWORD in `.env.local` before the first start (test values only). See `.env.example` for the rest.
 - `npm run typecheck`, `npm test`, `npm run build`. Testing `npm start` over plain http needs INSECURE_COOKIES=1 or logins do not stick.
 - `npm run looks` re-renders the images; not needed unless hair changes.

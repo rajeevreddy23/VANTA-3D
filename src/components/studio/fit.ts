@@ -3,7 +3,7 @@ export type Marks = { left: Point; right: Point; chin: Point };
 export type Nudge = { turn: number; nod: number; size: number };
 export const START: Marks = { left: { x: 0.41, y: 0.44 }, right: { x: 0.59, y: 0.44 }, chin: { x: 0.5, y: 0.68 } };
 /** Distances on the head scan, in the units the overlay draws in. */
-const EYES = 0.567, EYE_TO_CHIN = 0.903;
+const EYES = 0.516, EYE_TO_CHIN = 0.933;
 /** Marks are fractions of the photo. Left and right mean as seen in the picture. */
 export function fitFrom(m: Marks, w: number, h: number, n: Nudge) {
   const [l, r] = m.left.x <= m.right.x ? [m.left, m.right] : [m.right, m.left];

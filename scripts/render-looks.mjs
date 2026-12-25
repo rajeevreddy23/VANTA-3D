@@ -19,7 +19,7 @@ if (isMainThread && !process.env.SOLO) {
 } else {
   const work = workerData ?? { jobs: JOBS.filter((j) => new RegExp(filter).test(j.file)), draft };
   const { loadHead, loadTex, render, itemsOf, save } = await import("./soft-render.mjs");
-  const { beardMask, buildSkull, growBeard, growHair, lengthAt, onFace, scalpMask, scatter } = await import("../src/three/hair.ts");
+  const { beardMask, buildSkull, growBeard, growHair, onFace, scalpMask, scalpShade, scatter } = await import("../src/three/hair.ts");
   const props = await import("../src/three/props.ts");
   const { capeOf } = await import("../src/three/cape.ts");
   const { compose } = await import("./looks-list.mjs");
@@ -40,16 +40,16 @@ if (isMainThread && !process.env.SOLO) {
       const h = await head(), model = modelById(j.head.model), M = new THREE.Matrix4().compose(new THREE.Vector3(0.03, -0.55, 0), new THREE.Quaternion(), new THREE.Vector3(...model.shape.map((v) => v * 0.42)));
       const st = STYLES.find((s) => s.slug === j.head.slug), c = COLOURS.find((x) => x.id === (j.head.colour ?? "espresso")), root = linear(c.root), tip = linear(c.tip), p = h.geo.attributes.position, uv = h.geo.attributes.uv;
       const shade = new Float32Array(p.count);
-      if (st) for (let i = 0; i < p.count; i++) { const m = onFace(p.getY(i), p.getZ(i)) ? 0 : scalpMask(uv.getX(i), 1 - uv.getY(i)); if (m > 0) { const { len } = lengthAt(st.cut, p.getX(i), p.getY(i), p.getZ(i)); shade[i] = m * (0.1 + 0.85 * Math.sqrt(Math.min(1, len / 0.1)) * (len > 0.013 ? 1 : 0.3)); } }
+      if (st) for (let i = 0; i < p.count; i++) { const m = onFace(p.getY(i), p.getZ(i)) ? 0 : scalpMask(uv.getX(i), 1 - uv.getY(i)); if (m > 0) shade[i] = m * scalpShade(st.cut, p.getX(i), p.getY(i), p.getZ(i)); }
       items.push({ geo: h.geo, matrix: M, mat: { color: model.tone, metal: 0, rough: model.tone[0] < 0.7 ? 0.46 : 0.55, skin: true, map: h.map, normalMap: h.normalMap, flip: false, shade, hair: root } });
       items.push({ geo: h.cape, matrix: M, mat: { color: [0.004, 0.004, 0.005], metal: 0, rough: 0.5 } });
-      if (st) items.push({ strands: once("h" + st.slug, () => growHair(h.roots, h.skull, st.cut)), count: h.roots.count, matrix: M, root, tip, width: 0.0036 });
+      if (st) items.push({ strands: once("h" + st.slug, () => growHair(h.roots, h.skull, st.cut)), count: h.roots.count, matrix: M, root, tip, gloss: st.cut.gloss, width: 0.0036 });
       const b = BEARDS[j.head.beard ?? "stubble"].cut;
       if (b) items.push({ strands: once("b" + (j.head.beard ?? "stubble"), () => {
         const keep = new Float32Array(h.beard.count).fill(1);
         if (b.region !== "full") { const cand = []; for (let i = 0; i < p.count; i++) if (p.getY(i) < 1.9 && p.getY(i) > -1.4 && p.getZ(i) > -0.8) cand.push(i); for (let i = 0; i < h.beard.count; i++) { let bd = 1e9, bi = 0; for (const q of cand) { const d = (p.getX(q) - h.beard.pos[i * 3]) ** 2 + (p.getY(q) - h.beard.pos[i * 3 + 1]) ** 2 + (p.getZ(q) - h.beard.pos[i * 3 + 2]) ** 2; if (d < bd) { bd = d; bi = q; } } keep[i] = beardMask(uv.getX(bi), 1 - uv.getY(bi), b.region) > 0.35 ? 1 : 0; } }
         return growBeard(h.beard, h.skull, (i) => keep[i], b);
-      }), count: h.beard.count, matrix: M, root, tip, width: 0.0026 });
+      }), count: h.beard.count, matrix: M, root, tip, gloss: 0.7, width: 0.0026 });
     }
     if (j.scene) items.push(...(await compose(j.scene, props, itemsOf, loadTex)));
     const shot = (yawDeg, lightDeg) => {

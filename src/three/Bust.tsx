@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { modelById } from "@/data/models";
 import { BEARDS, COLOURS, STYLES, type BeardId } from "@/data/styles";
 import { capeOf } from "./cape";
-import { beardMask, buildSkull, growBeard, growHair, hairDepthMaterial, hairMaterial, lengthAt, onFace, scalpMask, scatter, strandGeometry, strandTexture, type Cut, type Roots, type Skull } from "./hair";
+import { beardMask, buildSkull, growBeard, growHair, hairDepthMaterial, hairMaterial, onFace, scalpMask, scalpShade, scatter, strandGeometry, strandTexture, type Cut, type Roots, type Skull } from "./hair";
 
 const HEAD = "/models/head/LeePerrySmith.glb";
 const MAPS = ["/models/head/Map-COL.jpg", "/models/head/Infinite-Level_02_Tangent_SmoothUV.jpg", "/models/head/Map-SPEC.jpg"];
@@ -93,13 +93,7 @@ function shade(pre: Prepared, attr: "shadeA" | "shadeB", cut: Cut) {
   const p = pre.geo.attributes.position, uv = pre.geo.attributes.uv, a = pre.geo.attributes[attr] as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     const m = onFace(p.getY(i), p.getZ(i)) ? 0 : scalpMask(uv.getX(i), 1 - uv.getY(i));
-    let v = 0;
-    if (m > 0 && cut !== BALD) {
-      const { len } = lengthAt(cut, p.getX(i), p.getY(i), p.getZ(i));
-      const k = Math.min(1, Math.max(0, len / 0.1));
-      v = m * (0.1 + 0.85 * Math.sqrt(k) * (len > 0.013 ? 1 : 0.3));
-    }
-    a.setX(i, v);
+    a.setX(i, m > 0 && cut !== BALD ? m * scalpShade(cut, p.getX(i), p.getY(i), p.getZ(i)) : 0);
   }
   a.needsUpdate = true;
 }
@@ -191,6 +185,8 @@ export function Bust({ slug, beard = "stubble", colour = "espresso", length = 1,
     beardMorph.current = Math.min(1, beardMorph.current + step / 0.8);
     mixU.current.value = morph.current;
     hair.uniforms.uMix.value = morph.current;
+    hair.uniforms.uGloss.value += ((cutOf(slug).gloss ?? 1) - hair.uniforms.uGloss.value) * (1 - Math.exp(-step * 5));
+    beardMat.uniforms.uGloss.value = 0.7;
     beardMat.uniforms.uMix.value = beardMorph.current;
     hair.uniforms.uTime.value = state.clock.elapsedTime;
     const k = 1 - Math.exp(-step * 5);

@@ -99,3 +99,21 @@ test("previews are private and really deleted; junk files are refused", async ()
   const jar = globalThis.__jar; globalThis.__jar = new Map(); assert.equal((await open()).status, 404); globalThis.__jar = jar;
   assert.equal((await call(p.DELETE, { id: x.id })).status, 200); assert.equal((await q("select 1 from files")).length, 0);
 });
+test("the owner can add a product, and a new one never replaces an old one", async () => {
+  await as("owner@example.test", PW);
+  const item = { op: "product", fresh: true, id: "test-balm", name: "Test balm", category: "Balm", line: "", description: "", how: "", size: "50 g", price_cents: 1950, stock: 3, active: true, image: null };
+  const none = await call(admin, item); assert.equal(none.status, 422); assert.match(none.error, /Upload a picture/);
+  assert.equal((await call(admin, { ...item, image: "https://evil.test/x.png" })).status, 422);
+  assert.equal((await call(admin, { ...item, image: "/products/matte-wax.webp", price_cents: -1 })).status, 422);
+  assert.equal((await q("select 1 from products where id='test-balm'")).length, 0);
+  const png = await sharp({ create: { width: 60, height: 60, channels: 3, background: "#777" } }).png().toBuffer(), f = new FormData(); f.set("image", new Blob([png]), "a.png");
+  const up = await call((await api("admin/upload")).POST, f); assert.equal(up.status, 200, up.error); assert.match(up.url, /^\/api\/files\//);
+  const added = await call(admin, { ...item, image: up.url }); assert.equal(added.status, 200, added.error);
+  const [row] = await q("select name,price_cents,stock,active,image from products where id='test-balm'"); assert.deepEqual(row, { name: "Test balm", price_cents: 1950, stock: 3, active: true, image: up.url });
+  const clash = await call(admin, { ...item, id: "matte-wax", image: up.url }); assert.equal(clash.status, 409);
+  assert.equal((await q("select name from products where id='matte-wax'"))[0].name, "Matte wax");
+  assert.equal((await call(admin, { ...item, fresh: false, price_cents: 2100 })).status, 200);
+  const [now] = await q("select price_cents,image from products where id='test-balm'"); assert.deepEqual(now, { price_cents: 2100, image: up.url }, "an edit keeps the picture");
+  await as("sam@example.test", PW); assert.equal((await call(admin, item)).status, 403); assert.equal((await call((await api("admin/upload")).POST, f)).status, 403);
+  globalThis.__jar.clear(); assert.equal((await call(admin, item)).status, 401);
+});

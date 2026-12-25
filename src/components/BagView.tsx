@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { money, productImage } from "@/data/studio";
+import { STUDIO, money, productImage } from "@/data/studio";
 import { send } from "@/lib/api";
 import { useAccount, useBag } from "@/lib/store";
 import { Qty, type Item } from "./ShopBits";
 import { Button, Field, Lines, Notice } from "./ui";
-const FREE = 7500, SHIP = 600;
+const FREE = STUDIO.freeShippingFrom, SHIP = STUDIO.shipping;
 export function BagView({ items, payable }: { items: Item[]; payable: boolean }) {
   const { lines, setQty } = useBag(), user = useAccount((s) => s.user), back = useSearchParams().get("cancelled"), [ready, setReady] = useState(false);
   const [f, setF] = useState({ name: "", email: "", street: "", city: "", state: "", zip: "" }), [errors, setErrors] = useState<Record<string, string>>({}), [bad, setBad] = useState(""), [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ export function BagView({ items, payable }: { items: Item[]; payable: boolean })
       {back && <div className="mt-6 max-w-2xl"><Notice>You left the payment page, so nothing was charged. Your bag is still here.</Notice></div>}
       {gone.map((g) => <div key={g.id} className="mt-6 max-w-2xl"><Notice bad>{g.name} is no longer sold. <button type="button" className="link" onClick={() => setQty(g.id, 0)}>Remove it</button></Notice></div>)}
       {!rows.length ? <div className="mt-8"><p className="text-lg text-silver">Nothing in it yet.</p><Link href="/shop" className="btn metal btn-main mt-6">Go to the shop</Link></div> : (
-        <div className="mt-10 grid gap-14 lg:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <ul className="border-t border-iron">{rows.map(({ p, qty }) => (
               <li key={p.id} className="flex gap-5 border-b border-iron py-5">

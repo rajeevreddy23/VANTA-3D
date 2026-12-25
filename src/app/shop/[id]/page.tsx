@@ -13,7 +13,7 @@ export default async function Page({ params }: P) {
   const more = (await products()).filter((x) => x.id !== p.id).slice(0, 4);
   return (
     <div className="wrap pb-24 pt-28">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7"><ProductPictures name={p.name} images={p.image ? [p.image] : [productImage(p), `/products/${p.id}-detail.webp`]} /></div>
         <div className="lg:col-span-5 lg:pt-10">
           <Lines as="h1" lines={[p.name]} className="display display-lg" />

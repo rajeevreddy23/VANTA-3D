@@ -8,15 +8,17 @@ const id = z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Us
 const cents = z.number().int().min(0, "Enter a price.").max(1_000_000);
 const words = z.array(z.string().trim().min(1).max(80)).max(12);
 const picture = z.string().max(300).regex(/^\/(looks|barbers|services|gallery|products|api\/files)\/[\w.-]+$/, "Upload a picture first.");
+/** Sent when adding, so a new item can never quietly replace one that has the same ID. */
+const fresh = z.boolean().default(false);
 const schema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("booking"), id: z.uuid(), to: z.enum(["completed", "no-show", "cancelled"]) }),
   z.object({ op: z.literal("booking-move"), id: z.uuid(), day, start: z.number().int().min(0).max(1439) }),
   z.object({ op: z.literal("hours"), barber: id, week: z.array(z.object({ weekday: z.number().int().min(0).max(6), start: z.number().int().min(0).max(1425), end: z.number().int().min(15).max(1440) })).max(7) }),
   z.object({ op: z.literal("time-off"), barber: id, day, on: z.boolean(), reason: z.string().trim().max(80).default("") }),
-  z.object({ op: z.literal("barber"), id, name: text(80, "A name"), title: text(80, "A title"), specialties: words, years: z.number().int().min(0).max(70), bio: z.string().trim().max(1000), photo: picture, portfolio: words, active: z.boolean(), login: z.email("Enter the barber's account email.").or(z.literal("")).optional() }),
-  z.object({ op: z.literal("service"), id, name: text(80, "A name"), line: z.string().trim().max(120), description: z.string().trim().max(800), includes: words, minutes: z.number().int().min(15, "At least 15 minutes.").max(480), price_cents: cents, image: picture, active: z.boolean() }),
-  z.object({ op: z.literal("product"), id, name: text(80, "A name"), category: text(40, "A category"), line: z.string().trim().max(120), description: z.string().trim().max(800), how: z.string().trim().max(500), size: z.string().trim().max(40), price_cents: cents, stock: z.number().int().min(0).max(100000), active: z.boolean(), image: picture.nullable().optional() }),
-  z.object({ op: z.literal("offer"), code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, "Codes are 3 to 20 letters and numbers."), title: text(80, "A title"), description: z.string().trim().max(300), percent: z.number().int().min(1, "Between 1 and 100.").max(100, "Between 1 and 100."), min_points: z.number().int().min(0).max(100000), active: z.boolean(), expires_on: day.nullable() }),
+  z.object({ op: z.literal("barber"), fresh, id, name: text(80, "A name"), title: text(80, "A title"), specialties: words, years: z.number().int().min(0).max(70), bio: z.string().trim().max(1000), photo: picture, portfolio: words, active: z.boolean(), login: z.email("Enter the barber's account email.").or(z.literal("")).optional() }),
+  z.object({ op: z.literal("service"), fresh, id, name: text(80, "A name"), line: z.string().trim().max(120), description: z.string().trim().max(800), includes: words, minutes: z.number().int().min(15, "At least 15 minutes.").max(480), price_cents: cents, image: picture, active: z.boolean() }),
+  z.object({ op: z.literal("product"), fresh, id, name: text(80, "A name"), category: text(40, "A category"), line: z.string().trim().max(120), description: z.string().trim().max(800), how: z.string().trim().max(500), size: z.string().trim().max(40), price_cents: cents, stock: z.number().int().min(0).max(100000), active: z.boolean(), image: picture.nullable().optional() }),
+  z.object({ op: z.literal("offer"), fresh, code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, "Codes are 3 to 20 letters and numbers."), title: text(80, "A title"), description: z.string().trim().max(300), percent: z.number().int().min(1, "Between 1 and 100.").max(100, "Between 1 and 100."), min_points: z.number().int().min(0).max(100000), active: z.boolean(), expires_on: day.nullable() }),
   z.object({ op: z.literal("review"), id: z.uuid(), to: z.enum(["approve", "hide", "delete"]) }),
   z.object({ op: z.literal("order"), id: z.uuid(), to: z.literal("sent") }),
   z.object({ op: z.literal("gallery-add"), title: text(80, "A title"), category: z.enum(["Fades", "Beards", "Classic", "Modern", "Before and after"]), image: picture, before_image: picture.nullable(), tall: z.boolean() }),
@@ -30,6 +32,10 @@ export const POST = post(schema, async (d) => {
   const own = (barber: string) => { if (u.role !== "admin" && me?.id !== barber) throw new Fail("That belongs to another barber.", 403); };
   if (u.role !== "admin" && !["booking", "booking-move", "hours", "time-off"].includes(d.op)) throw new Fail("Only the owner can change this.", 403);
 
+  if ("fresh" in d && d.fresh) {
+    const [table, key, value] = d.op === "offer" ? ["offers", "code", d.code] : [`${d.op}s`, "id", d.id];
+    if ((await q(`select 1 from ${table} where ${key}=$1`, [value])).length) throw new Fail(`"${value}" is already taken. Choose another, or edit the one you have.`, 409);
+  }
   if (d.op === "booking" || d.op === "booking-move") {
     const [b] = await q<Booking>("select b.*, s.name service, r.name barber from bookings b join services s on s.id=b.service_id join barbers r on r.id=b.barber_id where b.id=$1", [d.id]);
     if (!b) throw new Fail("That appointment does not exist.", 404);

@@ -31,7 +31,7 @@ export default async function Page({ params }: P) {
       <section className="border-t border-iron bg-coal"><div className="wrap section">
         <h2 className="display display-lg">What people say</h2>
         {b.demo && <p className="mt-4 text-ash">These are sample reviews for this demo. Real ones replace them after approved visits.</p>}
-        {words.length ? <ul className="mt-10 grid gap-10 md:grid-cols-2">{words.map((w) => <li key={w.id} className="border-l border-gold/60 pl-6"><p className="text-xl leading-snug">{w.body}</p><p className="mt-4 text-silver"><Stars value={w.rating} /> {w.name}</p></li>)}</ul> : <p className="mt-6 text-silver">No reviews yet. Clients can leave one after a finished visit.</p>}
+        {words.length ? <ul className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-2">{words.map((w) => <li key={w.id} className="border-l border-gold/60 pl-6"><p className="text-xl leading-snug">{w.body}</p><p className="mt-4 text-silver"><Stars value={w.rating} /> {w.name}</p></li>)}</ul> : <p className="mt-6 text-silver">No reviews yet. Clients can leave one after a finished visit.</p>}
       </div></section>
     </>
   );

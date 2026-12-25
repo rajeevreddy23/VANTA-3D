@@ -45,7 +45,7 @@ function Rig({ pose, y, dist, shift, parallax, wheel, spin }: { pose: RefObject<
 export type ViewerProps = Omit<BustProps, "onReady"> & { pose: RefObject<Pose>; y?: number; dist?: number; shift?: number; parallax?: boolean; wheel?: boolean; spin?: boolean; active?: boolean; onReady?: () => void; canvasRef?: RefObject<HTMLCanvasElement | null> };
 export default function Viewer({ pose, y = 0.34, dist = 5, shift = 0, parallax = false, wheel = false, spin = false, active = true, canvasRef, quality = "high", ...bust }: ViewerProps) {
   return (
-    <Canvas shadows={quality === "high" ? "soft" : false} dpr={quality === "high" ? [1, 1.75] : [1, 1.5]} frameloop={active ? "always" : "never"} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: !!canvasRef, powerPreference: "high-performance" }}
+    <Canvas shadows={quality === "high" ? "percentage" : false} dpr={quality === "high" ? [1, 1.75] : [1, 1.5]} frameloop={active ? "always" : "never"} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: !!canvasRef, powerPreference: "high-performance" }}
       camera={{ fov: 32, near: 0.1, far: 40, position: [0, y, dist] }} onCreated={({ gl }) => { if (canvasRef) canvasRef.current = gl.domElement; gl.domElement.setAttribute("aria-hidden", "true"); }}>
       <Rig {...{ pose, y, dist, shift, parallax, wheel, spin }} />
       <StudioLight intensity={0.5} />
@@ -66,5 +66,5 @@ export function Overlay({ fit, canvasRef, ...bust }: Omit<BustProps, "onReady"> 
 function Placed({ fit, children }: { fit: { x: number; y: number; size: number; turn: number; tilt: number; nod: number }; children: React.ReactNode }) {
   const { viewport } = useThree(), r = Math.PI / 180;
   const rot = useMemo(() => new THREE.Euler(fit.nod * r, fit.turn * r, -fit.tilt * r, "ZXY"), [fit.nod, fit.turn, fit.tilt, r]);
-  return <group position={[fit.x * viewport.width, -fit.y * viewport.height, 0]} rotation={rot} scale={(fit.size * viewport.height) / 2}><group position={[0, -0.164, -0.823]}>{children}</group></group>;
+  return <group position={[fit.x * viewport.width, -fit.y * viewport.height, 0]} rotation={rot} scale={(fit.size * viewport.height) / 2}><group position={[0.016, -0.163, -0.82]}>{children}</group></group>;
 }

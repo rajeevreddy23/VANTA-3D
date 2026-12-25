@@ -1,9 +1,9 @@
 # VANTA build progress
 STATUS: IN PROGRESS
-Read docs/BRIEF.md first. Update this file after each finished piece, and commit locally (never push).
+Read docs/BRIEF.md first. Update this file after each finished piece, and commit and push to your working branch.
 
 ## Decisions
-- Everything lives in this folder (project root). C: drive is nearly full (5 GB free on 25 Dec 2026, was 209 MB earlier): check `df -h /c` before npm install. Never delete the user's files. npm cache and TEMP are on D:.
+- Moved to GitHub on 25 Dec 2026. The cloud session now owns the build; the old local copy is frozen on its `master` branch.
 - Next.js 16 App Router, TS, Tailwind, three 0.188, @react-three/fiber 9, drei 10, gsap, framer-motion, lenis, zustand.
 - DB: plain Postgres SQL. No Docker here, so use @electric-sql/pglite (file in .data/) locally and `pg` with DATABASE_URL (Supabase) when set. Same migrations. Unique constraint + transaction prevents double booking.
 - Auth: signed httpOnly session cookie; credential provider = local scrypt, or Supabase Auth REST when SUPABASE_URL is set. Roles customer/barber/admin.

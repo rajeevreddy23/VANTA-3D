@@ -1,0 +1,12 @@
+# Task for the cloud session: finish and verify VANTA
+Read `docs/BRIEF.md` (full requirements) and `PROGRESS.md` (decisions, state, known risks, how to run) first. All pages are written and pass the type check, but nothing has been opened in a browser and `npm run build` has not been run since the pages were added.
+
+1. `npm install`, `npm run typecheck`, `npm test`, `npm run build`. Fix what they find.
+2. Test the running site with headless Chromium (Playwright; software WebGL is fine) at about 1440 px and 375 px wide. Look at the screenshots, not only at passing scripts. Cover: intro and Skip; home scroll scenes; 3D hero (rotate, zoom, light, style morph); hairstyle explorer and details; transformation studio (model, photo upload and markers, colour, length, compare, download, save, delete); face guide; services; barbers; booking with move and cancel; sign up, log in, account, reviews; gallery viewer; shop, bag, checkout; admin as owner and as barber; 404. No console errors, sideways scrolling or broken images. Every button does something real.
+3. Bring the look up to the brief: premium, cinematic, true black, silver, champagne. Improve weak screens. Known hair problems, to check against the current `public/looks`: skin fade had a hard ledge, not a gradual fade; side part flew out past the head; shoulder length flared like a bell; curly fringe read as straight and frosted; beard and moustache edges ragged and too wide. Fix in `src/three/hair.ts` and `src/data/styles.ts`, then `npm run looks`.
+4. Check reduced motion, the no-WebGL fallback, keyboard use, contrast, and speed on phones.
+5. Add tests for the gaps in `PROGRESS.md`. Write `README.md`: how to run, what each optional key turns on, how to deploy, what the owner must replace (`src/data/studio.ts`).
+
+Work on your own branch. Commit and push after every finished piece and keep `PROGRESS.md` current. When all of it is verified, set `STATUS: DONE` and open a pull request into `main` that says what was tested and what could not be. Do not merge it.
+
+Limits: this repository is public, so never commit secrets, personal details or email addresses. Never fake payments, AI results or reviews: with no key set, the site must say the feature is not set up. Use only test values you generate. Do not deploy, buy anything, create accounts or merge to `main`. Licensed or original assets only; keep the Lee Perry-Smith head credit (CC BY 3.0).

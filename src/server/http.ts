@@ -4,7 +4,9 @@ import { currentUser, type Role, type User } from "./auth";
 import { BookingError } from "./booking";
 
 export class Fail extends Error {
-  constructor(message: string, readonly status = 400, readonly fields?: Record<string, string>) { super(message); }
+  status: number;
+  fields?: Record<string, string>;
+  constructor(message: string, status = 400, fields?: Record<string, string>) { super(message); this.status = status; this.fields = fields; }
 }
 export const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 

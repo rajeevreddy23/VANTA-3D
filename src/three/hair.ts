@@ -467,8 +467,8 @@ export function hairMaterial() {
         vec3 col = base * (0.2 + 0.1*vN.y);
         col += base * uKeyColor * dK * wrapK * 1.9;
         col += base * uRimColor * dR * wrapR * 1.5;
-        col += uKeyColor * wrapK * (spec(T,V,K,-0.12+j,140.)*0.16 + spec(T,V,K,0.16+j,26.)*0.42*(base*2.2+0.012));
-        col += uRimColor * wrapR * (spec(T,V,R,-0.08+j,70.)*0.24 + spec(T,V,R,0.14+j,18.)*0.6*(base*2.+0.015));
+        col += uKeyColor * wrapK * (spec(T,V,K,-0.12+j,140.)*0.07 + spec(T,V,K,0.16+j,26.)*0.42*(base*2.2+0.012));
+        col += uRimColor * wrapR * (spec(T,V,R,-0.08+j,70.)*0.1 + spec(T,V,R,0.14+j,18.)*0.6*(base*2.+0.015));
         gl_FragColor = vec4(col * occ * body, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

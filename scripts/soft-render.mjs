@@ -153,7 +153,7 @@ export function render({ W, H, cam, key, rim, items, exposure = 1, boxes, floor 
         const N = norm([w[q] - cen.x, w[q + 1] - cen.y, w[q + 2] - cen.z]), Vv = norm([P.x - w[q], P.y - w[q + 1], P.z - w[q + 2]]);
         const wk = ss(-0.35, 0.9, N[0] * K[0] + N[1] * K[1] + N[2] * K[2]) * (0.25 + 0.75 * lit(w[q], w[q + 1], w[q + 2], 0.03, 9)), wr = ss(-0.2, 0.9, N[0] * R[0] + N[1] * R[1] + N[2] * R[2]);
         const tk = T[0] * K[0] + T[1] * K[1] + T[2] * K[2], tr = T[0] * R[0] + T[1] * R[1] + T[2] * R[2], dK = Math.sqrt(Math.max(0, 1 - tk * tk)), dR = Math.sqrt(Math.max(0, 1 - tr * tr)), j = (vh - 0.5) * 0.22;
-        const s1 = spec(T, N, Vv, K, -0.12 + j, 140) * 0.16, s2 = spec(T, N, Vv, K, 0.16 + j, 26) * 0.42, s3 = spec(T, N, Vv, R, -0.08 + j, 70) * 0.24, s4 = spec(T, N, Vv, R, 0.14 + j, 18) * 0.6;
+        const s1 = spec(T, N, Vv, K, -0.12 + j, 140) * 0.07, s2 = spec(T, N, Vv, K, 0.16 + j, 26) * 0.42, s3 = spec(T, N, Vv, R, -0.08 + j, 70) * 0.1, s4 = spec(T, N, Vv, R, 0.14 + j, 18) * 0.6;
         const S0 = k / (PT - 1), mixT = Math.min(1, Math.max(0, S0 * 0.75 + (vh - 0.5) * 0.35)), occ = 0.42 + 0.58 * ss(0, 0.5, S0);
         const c3 = [0, 1, 2].map((c) => { const bs = (s.root[c] + (s.tip[c] - s.root[c]) * mixT) * (0.78 + vh * 0.5); return occ * (bs * (0.2 + 0.1 * N[1]) + bs * ko[c] * dK * wk * 1.9 + bs * ro[c] * dR * wr * 1.5 + ko[c] * wk * (s1 + s2 * (bs * 2.2 + 0.012)) + ro[c] * wr * (s3 + s4 * (bs * 2 + 0.015))); });
         const hw = Math.max(0.5, ((s.width * w[q + 3]) / a[2]) * S);
